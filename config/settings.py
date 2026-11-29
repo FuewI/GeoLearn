@@ -95,8 +95,7 @@ DATABASES = {
 
 
 # Custom user model
-# Uncomment as soon as accounts.User exists, and BEFORE the first `migrate`.
-# AUTH_USER_MODEL = 'accounts.User'
+AUTH_USER_MODEL = 'accounts.User'
 
 
 # Password validation

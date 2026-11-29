@@ -73,12 +73,39 @@ Edit `.env`:
 
 ```bash
 python manage.py migrate
+python manage.py setup_groups
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
+`migrate` also seeds the seven continents and the initial learning categories. `setup_groups` creates (or re-synchronises) the **Verified Creators** and **Moderators** groups with their permissions and is safe to run repeatedly.
+
 Admin: <http://127.0.0.1:8000/admin/>
+
+## Data model
+
+```
+Continent 1─* Country 1─* City
+User *─1 Country (home_country, optional)
+
+User 1─* Guide 1─* GuideSection        Guide *─* Country, Category
+User 1─* Quiz  1─* Question 1─* Choice  Quiz  *─* Country, Category
+Guide 1─* Quiz (optional)
+
+User 1─* QuizAttempt *─1 Quiz
+QuizAttempt 1─* UserAnswer *─1 Question / Choice (nullable)
+
+User 1─* Suggestion
+User 1─* CreatorApplication
+```
+
+Key design decisions:
+
+- **Historical results are preserved.** A quiz with attempts cannot be deleted (`PROTECT`), so it is archived instead. `UserAnswer` stores a snapshot of the question text, the chosen answer, correctness and points. If a question or choice is later deleted, its reference becomes `NULL` and the history stays intact. `QuizAttempt` freezes `score` and `max_score` at completion.
+- **Integrity is enforced in the database.** This covers ISO code format, coordinate ranges, at most one correct choice per question, one open attempt per user per quiz, one pending creator application per user, case-insensitive unique emails, and status/timestamp consistency.
+- **Roles are groups.** Ownership rules (for example, "creators edit only their own quizzes") are enforced in views.
+- **Statistics are not stored.** Totals, averages and leaderboards are aggregated from attempts.
 
 ## Status
 
-Day 1 covers the database foundation: project setup, PostgreSQL, data models, migrations and Django Admin.
+Day 1 covers the database foundation: project setup, PostgreSQL, data models, migrations, seed data, permission groups and Django Admin.
