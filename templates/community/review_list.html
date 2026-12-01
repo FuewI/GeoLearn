@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Review creator applications{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <h1>Pending creator applications</h1>
+        {% if pending_applications %}
+            <ul class="item-list">
+                {% for application in pending_applications %}
+                    <li class="item-head">
+                        <span>
+                            <strong>{{ application.applicant.username }}</strong>
+                            <span class="muted">· submitted {{ application.created_at|date:"j M Y" }}</span>
+                        </span>
+                        <a class="button button-small" href="{% url 'community:review-detail' application.pk %}">Review</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">No applications are waiting for review.</p>
+        {% endif %}
+    </section>
+
+    {% if recently_reviewed %}
+        <section class="card">
+            <h2>Recently reviewed</h2>
+            <ul class="item-list">
+                {% for application in recently_reviewed %}
+                    <li class="item-head">
+                        <span>
+                            <a href="{% url 'community:review-detail' application.pk %}">{{ application.applicant.username }}</a>
+                            <span class="muted">· {{ application.reviewed_at|date:"j M Y" }}{% if application.reviewed_by %} by {{ application.reviewed_by.username }}{% endif %}</span>
+                        </span>
+                        {% include 'partials/_status_badge.html' with status=application.status label=application.get_status_display %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Review application{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <div class="item-head">
+            <h1>Application from {{ application.applicant.username }}</h1>
+            {% include 'partials/_status_badge.html' with status=application.status label=application.get_status_display %}
+        </div>
+        <p class="muted">
+            Submitted {{ application.created_at|date:"j M Y, H:i" }} ·
+            <a href="{% url 'accounts:profile-detail' application.applicant.username %}">View profile</a>
+        </p>
+        <h2>Motivation</h2>
+        <p class="quote">{{ application.motivation }}</p>
+        {% if application.portfolio_url %}
+            <p>Portfolio: <a href="{{ application.portfolio_url }}" rel="nofollow noopener" target="_blank">{{ application.portfolio_url }}</a></p>
+        {% endif %}
+        {% include 'community/_application_review_info.html' %}
+    </section>
+
+    {% if application.status == 'pending' %}
+        <section class="card">
+            <h2>Decision</h2>
+            {% if is_own_application %}
+                <p class="alert alert-warning">You cannot review your own application.</p>
+            {% else %}
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include 'partials/_form_fields.html' %}
+                    <button type="submit">Submit decision</button>
+                </form>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <p><a href="{% url 'community:review-list' %}">Back to all applications</a></p>
+{% endblock %}

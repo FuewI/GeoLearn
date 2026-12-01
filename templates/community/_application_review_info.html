@@ -1,0 +1,9 @@
+{% if application.reviewed_at %}
+    <p class="muted">
+        Reviewed {{ application.reviewed_at|date:"j M Y, H:i" }}
+        {% if application.reviewed_by %}by {{ application.reviewed_by.username }}{% endif %}
+    </p>
+    {% if application.review_note %}
+        <p><strong>Moderator note:</strong> {{ application.review_note }}</p>
+    {% endif %}
+{% endif %}

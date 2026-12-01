@@ -73,14 +73,22 @@ Edit `.env`:
 
 ```bash
 python manage.py migrate
-python manage.py setup_groups
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-`migrate` also seeds the seven continents and the initial learning categories. `setup_groups` creates (or re-synchronises) the **Verified Creators** and **Moderators** groups with their permissions and is safe to run repeatedly.
+`migrate` also:
 
-Admin: <http://127.0.0.1:8000/admin/>
+- seeds the seven continents and the initial learning categories;
+- creates the **Creator** and **Moderator** groups with their permissions. This runs automatically after every `migrate`; `python manage.py setup_groups` re-synchronises them manually and is safe to run repeatedly.
+
+Site: <http://127.0.0.1:8000/> · Admin: <http://127.0.0.1:8000/admin/>
+
+### 6. Run the tests
+
+```bash
+python manage.py test
+```
 
 ## Data model
 
@@ -106,6 +114,37 @@ Key design decisions:
 - **Roles are groups.** Ownership rules (for example, "creators edit only their own quizzes") are enforced in views.
 - **Statistics are not stored.** Totals, averages and leaderboards are aggregated from attempts.
 
+## Roles and permissions
+
+| Role | How it is assigned | Can do |
+|---|---|---|
+| Learner | Every registered user | Take quizzes, manage own profile, apply to become a creator |
+| Creator | Approved creator application | Create and manage own guides and quizzes, submit them for moderation |
+| Moderator | Added to the *Moderator* group by an administrator | Review creator applications, suggestions and educational content |
+| Administrator | Superuser | Full access through Django Admin |
+
+Permission definitions live in `accounts/roles.py`.
+
+### Creator applications
+
+- A user can have only one pending application, enforced in the view and by a database constraint. Existing creators cannot apply, and rejected users may apply again.
+- Every approval or rejection goes through `community.services.review_creator_application`. It checks the reviewer's permission, locks the application row, records the reviewer and timestamp, and adds the applicant to the Creator group in the same transaction.
+- Moderators review applications at `/community/moderation/applications/`. Administrators can also use the Approve/Reject actions in Django Admin; the status field there is read-only so it cannot be changed without updating the group.
+- To use Django Admin, a moderator also needs **Staff status** (`is_staff`). The moderation pages work without it.
+
+## Main URLs
+
+| URL | Page |
+|---|---|
+| `/` | Homepage |
+| `/accounts/register/`, `/accounts/login/` | Sign up, log in (logout is POST-only) |
+| `/accounts/profile/`, `/accounts/profile/edit/` | Own profile, edit profile |
+| `/accounts/users/<username>/` | Public profile |
+| `/community/creator/apply/` | Creator application |
+| `/community/creator/applications/` | Own application history |
+| `/community/moderation/applications/` | Moderator review queue |
+
 ## Status
 
-Day 1 covers the database foundation: project setup, PostgreSQL, data models, migrations, seed data, permission groups and Django Admin.
+- **Day 1:** database foundation (project setup, PostgreSQL, data models, migrations, seed data, Django Admin).
+- **Day 2:** authentication, profiles, roles and permissions, creator applications with moderation, base templates, tests.

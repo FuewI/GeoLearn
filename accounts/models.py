@@ -1,6 +1,9 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils.functional import cached_property
+
+from .roles import CREATOR_GROUP, MODERATOR_GROUP
 
 
 class User(AbstractUser):
@@ -27,3 +30,26 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.username
+
+    @cached_property
+    def group_names(self):
+        return set(self.groups.values_list('name', flat=True))
+
+    @property
+    def is_creator(self):
+        return self.is_superuser or CREATOR_GROUP in self.group_names
+
+    @property
+    def is_moderator(self):
+        return self.is_superuser or MODERATOR_GROUP in self.group_names
+
+    @property
+    def role_labels(self):
+        labels = []
+        if self.is_superuser:
+            labels.append('Administrator')
+        if MODERATOR_GROUP in self.group_names:
+            labels.append('Moderator')
+        if CREATOR_GROUP in self.group_names:
+            labels.append('Creator')
+        return labels or ['Learner']

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Become a creator{% endblock %}
+
+{% block content %}
+    <div class="card narrow">
+        <h1>Become a creator</h1>
+        <p class="muted">Creators write guides and build quizzes for the GeoLearn community. A moderator will review your application.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% include 'partials/_form_fields.html' %}
+            <button type="submit">Submit application</button>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}My creator applications{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <div class="item-head">
+            <h1>My creator applications</h1>
+            {% if not block_reason %}
+                <a class="button" href="{% url 'community:apply' %}">{% if applications %}Apply again{% else %}Apply now{% endif %}</a>
+            {% endif %}
+        </div>
+        {% if block_reason %}<p class="muted">{{ block_reason }}</p>{% endif %}
+    </section>
+
+    <section class="card">
+        {% if applications %}
+            <ul class="item-list">
+                {% for application in applications %}
+                    <li>
+                        <div class="item-head">
+                            <strong>Submitted {{ application.created_at|date:"j M Y, H:i" }}</strong>
+                            {% include 'partials/_status_badge.html' with status=application.status label=application.get_status_display %}
+                        </div>
+                        <p class="quote">{{ application.motivation }}</p>
+                        {% if application.portfolio_url %}
+                            <p>Portfolio: <a href="{{ application.portfolio_url }}" rel="nofollow noopener" target="_blank">{{ application.portfolio_url }}</a></p>
+                        {% endif %}
+                        {% include 'community/_application_review_info.html' %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">You have not applied yet.</p>
+        {% endif %}
+    </section>
+{% endblock %}

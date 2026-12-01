@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }}{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <div class="profile-header">
+            {% include 'accounts/_avatar.html' %}
+            <div>
+                <h1>{{ profile_user.get_full_name|default:profile_user.username }}</h1>
+                <p class="muted">@{{ profile_user.username }}</p>
+                {% for role in profile_user.role_labels %}
+                    <span class="badge badge-role">{{ role }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if profile_user.bio %}
+            <p class="quote">{{ profile_user.bio }}</p>
+        {% endif %}
+
+        <dl class="details">
+            <dt>Member since</dt>
+            <dd>{{ profile_user.date_joined|date:"j F Y" }}</dd>
+
+            <dt>Home country</dt>
+            <dd>{{ profile_user.home_country|default:"Not specified" }}</dd>
+
+            {% if is_owner %}
+                <dt>Email</dt>
+                <dd>{{ profile_user.email }} <span class="muted">(only visible to you)</span></dd>
+            {% endif %}
+        </dl>
+
+        {% if is_owner %}
+            <div class="actions">
+                <a class="button" href="{% url 'accounts:profile-edit' %}">Edit profile</a>
+                <a class="button button-secondary" href="{% url 'community:my-applications' %}">Creator applications</a>
+            </div>
+        {% endif %}
+    </section>
+
+    {% if is_owner %}
+        <section class="card">
+            <h2>What you can do</h2>
+            <ul>
+                <li>Take quizzes and read guides as a learner.</li>
+                {% if profile_user.is_creator %}<li>Create and manage your own guides and quizzes.</li>{% endif %}
+                {% if profile_user.is_moderator %}<li>Review creator applications, suggestions and educational content.</li>{% endif %}
+                {% if profile_user.is_superuser %}<li>Full administrative access.</li>{% endif %}
+            </ul>
+        </section>
+    {% endif %}
+{% endblock %}
