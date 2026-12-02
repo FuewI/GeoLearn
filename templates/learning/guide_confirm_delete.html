@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete guide{% endblock %}
+
+{% block content %}
+    <div class="card narrow">
+        <h1>Delete “{{ guide.title }}”?</h1>
+        <p>This permanently deletes the guide and all of its sections. This cannot be undone.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="actions">
+                <button type="submit" class="button-danger">Yes, delete it</button>
+                <a href="{% url 'learning:creator-dashboard' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

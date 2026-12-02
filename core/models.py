@@ -11,6 +11,24 @@ class TimeStampedModel(models.Model):
         abstract = True
 
 
+class ImageCreditFields(models.Model):
+    """Source and licence information for an educational image."""
+
+    image_credit = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text='Author and licence, e.g. "Photo: Jane Doe, CC BY-SA 4.0" or "Own work".',
+    )
+    image_source_url = models.URLField(
+        'image source',
+        blank=True,
+        help_text='Link to the original image, if it comes from another website.',
+    )
+
+    class Meta:
+        abstract = True
+
+
 class PublicationStatus(models.TextChoices):
     DRAFT = 'draft', 'Draft'
     PENDING = 'pending', 'Pending review'

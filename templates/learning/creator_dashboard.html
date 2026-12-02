@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load geolearn %}
+
+{% block title %}Creator dashboard{% endblock %}
+
+{% block content %}
+    <header class="page-header item-head">
+        <div>
+            <h1>Creator dashboard</h1>
+            <p class="muted">Draft → Pending review → Published. Editing a submitted or published guide moves it back to Draft.</p>
+        </div>
+        <a class="button" href="{% url 'learning:guide-create' %}">New guide</a>
+    </header>
+
+    <section class="card">
+        <h2>My guides</h2>
+        {% if guides %}
+            <ul class="item-list">
+                {% for guide in guides %}
+                    <li>
+                        <div class="item-head">
+                            <span>
+                                <strong><a href="{{ guide.get_absolute_url }}">{{ guide.title }}</a></strong>
+                                <span class="muted small">· {{ guide.section_count }} section{{ guide.section_count|pluralize }} · updated {{ guide.updated_at|date:"j M Y" }}</span>
+                            </span>
+                            {% status_badge guide %}
+                        </div>
+                        {% if guide.moderation_note %}
+                            <p class="small"><strong>Moderator note:</strong> {{ guide.moderation_note }}</p>
+                        {% endif %}
+                        <div class="actions small-actions">
+                            <a href="{% url 'learning:guide-update' guide.slug %}">Edit</a>
+                            <a href="{% url 'learning:section-list' guide.slug %}">Sections</a>
+                            <a href="{{ guide.get_absolute_url }}">{% if guide.is_published %}View{% else %}Preview{% endif %}</a>
+                            {% if guide.status == 'draft' or guide.status == 'rejected' %}
+                                <form method="post" action="{% url 'learning:guide-submit' guide.slug %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="link-button">Submit for review</button>
+                                </form>
+                            {% endif %}
+                            <a class="danger" href="{% url 'learning:guide-delete' guide.slug %}">Delete</a>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            {% url 'learning:guide-create' as create_url %}
+            {% include 'partials/_empty_state.html' with message='You have not written any guides yet.' link_url=create_url link_text='Write your first guide' %}
+        {% endif %}
+    </section>
+
+    <section class="card placeholder-card">
+        <h2>My quizzes</h2>
+        <p class="muted">Quiz creation is coming soon. You will be able to link quizzes to your guides.</p>
+    </section>
+{% endblock %}

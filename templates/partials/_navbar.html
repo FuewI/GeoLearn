@@ -1,13 +1,24 @@
 <header class="navbar">
     <nav class="container nav">
-        <a class="brand" href="{% url 'core:home' %}">GeoLearn</a>
+        <div class="nav-main">
+            <a class="brand" href="{% url 'core:home' %}">GeoLearn</a>
+            <ul class="nav-links">
+                <li><a href="{% url 'geography:country-list' %}">Countries</a></li>
+                <li><a href="{% url 'learning:guide-list' %}">Guides</a></li>
+                <li><a href="{% url 'learning:category-list' %}">Categories</a></li>
+            </ul>
+        </div>
 
         <ul class="nav-links">
             {% if user.is_authenticated %}
-                {% if not user.is_creator %}
+                {% if perms.learning.add_guide %}
+                    <li><a href="{% url 'learning:creator-dashboard' %}">Creator dashboard</a></li>
+                {% elif not user.is_creator %}
                     <li><a href="{% url 'community:apply' %}">Become a creator</a></li>
                 {% endif %}
-                <li><a href="{% url 'community:my-applications' %}">My applications</a></li>
+                {% if perms.learning.publish_guide %}
+                    <li><a href="{% url 'learning:review-list' %}">Review guides</a></li>
+                {% endif %}
                 {% if perms.community.review_creatorapplication %}
                     <li><a href="{% url 'community:review-list' %}">Review applications</a></li>
                 {% endif %}

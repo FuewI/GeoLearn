@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <h1>Learning categories</h1>
+        <p class="muted">Each category focuses on one kind of clue you can use to recognise where you are.</p>
+    </header>
+
+    {% if categories %}
+        <div class="grid grid-3">
+            {% for category in categories %}
+                <article class="card">
+                    <h2 class="h3"><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></h2>
+                    {% if category.description %}<p>{{ category.description }}</p>{% endif %}
+                    <p class="muted small">{{ category.guide_count }} published guide{{ category.guide_count|pluralize }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        {% include 'partials/_empty_state.html' with message='No categories have been created yet.' %}
+    {% endif %}
+{% endblock %}

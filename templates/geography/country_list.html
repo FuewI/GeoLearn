@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Countries{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <h1>Countries</h1>
+        <p class="muted">Explore countries, their capitals, languages and the guides that teach you to recognise them.</p>
+    </header>
+
+    {% include 'partials/_filter_form.html' with form=filter_form %}
+
+    {% if countries %}
+        <p class="muted small">{{ paginator.count }} countr{{ paginator.count|pluralize:"y,ies" }} found</p>
+        <div class="grid grid-4">
+            {% for country in countries %}
+                {% include 'partials/_country_card.html' %}
+            {% endfor %}
+        </div>
+        {% include 'partials/_pagination.html' %}
+    {% else %}
+        {% url 'geography:country-list' as all_url %}
+        {% include 'partials/_empty_state.html' with message='No countries match your search.' link_url=all_url link_text='Show all countries' %}
+    {% endif %}
+{% endblock %}

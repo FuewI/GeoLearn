@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load geolearn %}
+
+{% block title %}{{ guide.title }}{% endblock %}
+
+{% block content %}
+    <nav class="breadcrumbs"><a href="{% url 'learning:guide-list' %}">Guides</a> / {{ guide.title }}</nav>
+
+    {% if not guide.is_published %}
+        <div class="alert alert-warning">
+            This guide is <strong>{{ guide.get_status_display|lower }}</strong> and is not visible to the public.
+            {% if is_owner %}<a href="{% url 'learning:section-list' guide.slug %}">Manage this guide</a>.{% endif %}
+        </div>
+    {% endif %}
+
+    <article class="guide">
+        <header class="card guide-header">
+            {% if guide.cover_image %}
+                <figure class="figure cover-figure">
+                    <img src="{{ guide.cover_image.url }}" alt="">
+                    {% include 'partials/_image_credit.html' with credit=guide.image_credit source_url=guide.image_source_url %}
+                </figure>
+            {% endif %}
+            <h1>{{ guide.title }}</h1>
+            <p class="lead">{{ guide.summary }}</p>
+            <dl class="details">
+                <dt>Author</dt>
+                <dd><a href="{% url 'accounts:profile-detail' guide.author.username %}">{{ guide.author.username }}</a></dd>
+                <dt>Difficulty</dt>
+                <dd>{{ guide.difficulty|difficulty_label }}</dd>
+                <dt>Published</dt>
+                <dd>{{ guide.published_at|date:"j F Y"|default:"Not yet published" }}</dd>
+                <dt>Categories</dt>
+                <dd class="tags">{% for category in guide.categories.all %}<a class="tag" href="{{ category.get_absolute_url }}">{{ category.name }}</a>{% endfor %}</dd>
+                {% with countries=guide.countries.all %}
+                    {% if countries %}
+                        <dt>Countries</dt>
+                        <dd>{% for country in countries %}<a href="{{ country.get_absolute_url }}">{{ country.iso_alpha2|flag_emoji }} {{ country.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+                    {% endif %}
+                {% endwith %}
+            </dl>
+        </header>
+
+        {% if sections %}
+            <nav class="card toc" aria-label="Contents">
+                <h2 class="h3">Contents</h2>
+                <ol>
+                    {% for section in sections %}<li><a href="#section-{{ section.order }}">{{ section.title|default:"Section" }}</a></li>{% endfor %}
+                </ol>
+            </nav>
+
+            {% for section in sections %}
+                <section class="card guide-section" id="section-{{ section.order }}">
+                    {% if section.title %}<h2>{{ section.title }}</h2>{% endif %}
+                    {% if section.image %}
+                        <figure class="figure">
+                            <img src="{{ section.image.url }}" alt="{{ section.image_alt }}" loading="lazy">
+                            {% include 'partials/_image_credit.html' with credit=section.image_credit source_url=section.image_source_url %}
+                        </figure>
+                    {% endif %}
+                    <div class="prose">{{ section.body|linebreaks }}</div>
+                </section>
+            {% endfor %}
+        {% else %}
+            {% include 'partials/_empty_state.html' with message='This guide has no sections yet.' %}
+        {% endif %}
+    </article>
+
+    <section class="card">
+        <h2>Practise what you learned</h2>
+        {% if quizzes %}
+            <ul>{% for quiz in quizzes %}<li>{{ quiz.title }}</li>{% endfor %}</ul>
+        {% else %}
+            <p class="muted">Quizzes for this guide are coming soon.</p>
+        {% endif %}
+    </section>
+
+    {% if can_review %}
+        <section class="card">
+            <h2>Moderation</h2>
+            <p>Current status: {% status_badge guide %}</p>
+            <form method="post" action="{% url 'learning:guide-review' guide.slug %}" novalidate>
+                {% csrf_token %}
+                {% include 'partials/_form_fields.html' with form=review_form %}
+                <button type="submit">Submit decision</button>
+            </form>
+        </section>
+    {% endif %}
+{% endblock %}

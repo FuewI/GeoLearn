@@ -1,0 +1,12 @@
+<form method="get" class="filters card" role="search">
+    {% for field in form %}
+        <div class="field">
+            {{ field.label_tag }}
+            {{ field }}
+        </div>
+    {% endfor %}
+    <div class="filter-actions">
+        <button type="submit">Apply</button>
+        <a href="{{ request.path }}">Reset</a>
+    </div>
+</form>

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Guides{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <h1>Guides</h1>
+        <p class="muted">Short, practical guides that teach you what to look for.</p>
+    </header>
+
+    {% include 'partials/_filter_form.html' with form=filter_form %}
+
+    {% if guides %}
+        <p class="muted small">{{ paginator.count }} guide{{ paginator.count|pluralize }} found</p>
+        <div class="grid grid-3">
+            {% for guide in guides %}{% include 'partials/_guide_card.html' %}{% endfor %}
+        </div>
+        {% include 'partials/_pagination.html' %}
+    {% else %}
+        {% url 'learning:guide-list' as all_url %}
+        {% include 'partials/_empty_state.html' with message='No guides match your filters.' link_url=all_url link_text='Show all guides' %}
+    {% endif %}
+{% endblock %}

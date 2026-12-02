@@ -1,0 +1,5 @@
+{% if credit %}
+    <figcaption class="credit">
+        {{ credit }}{% if source_url %} · <a href="{{ source_url }}" rel="nofollow noopener" target="_blank">Source</a>{% endif %}
+    </figcaption>
+{% endif %}

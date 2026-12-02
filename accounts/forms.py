@@ -1,13 +1,10 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
-from django.core.files.uploadedfile import UploadedFile
 from django.utils.formats import date_format
 from django.utils.timezone import localtime
 
 User = get_user_model()
-
-MAX_AVATAR_SIZE_MB = 2
 
 
 class UniqueEmailMixin:
@@ -60,6 +57,7 @@ class ProfileForm(UniqueEmailMixin, forms.ModelForm):
         help_texts = {
             'username': 'Usernames cannot be changed.',
             'bio': 'Up to 500 characters.',
+            'avatar': 'JPG, PNG, GIF or WebP, smaller than 2 MB.',
         }
         widgets = {
             'bio': forms.Textarea(attrs={'rows': 4}),
@@ -73,9 +71,3 @@ class ProfileForm(UniqueEmailMixin, forms.ModelForm):
             self.fields['member_since'].initial = date_format(
                 localtime(self.instance.date_joined), 'j F Y, H:i'
             )
-
-    def clean_avatar(self):
-        avatar = self.cleaned_data.get('avatar')
-        if isinstance(avatar, UploadedFile) and avatar.size > MAX_AVATAR_SIZE_MB * 1024 * 1024:
-            raise forms.ValidationError(f'The image must be smaller than {MAX_AVATAR_SIZE_MB} MB.')
-        return avatar

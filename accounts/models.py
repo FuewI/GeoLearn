@@ -3,13 +3,19 @@ from django.db import models
 from django.db.models.functions import Lower
 from django.utils.functional import cached_property
 
+from core.validators import AVATAR_MAX_MB, MaxFileSizeValidator
+
 from .roles import CREATOR_GROUP, MODERATOR_GROUP
 
 
 class User(AbstractUser):
     email = models.EmailField('email address', unique=True)
     bio = models.TextField(max_length=500, blank=True)
-    avatar = models.ImageField(upload_to='avatars/', blank=True)
+    avatar = models.ImageField(
+        upload_to='avatars/',
+        blank=True,
+        validators=[MaxFileSizeValidator(AVATAR_MAX_MB)],
+    )
     home_country = models.ForeignKey(
         'geography.Country',
         on_delete=models.SET_NULL,

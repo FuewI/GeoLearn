@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ country.name }}{% endblock %}
+
+{% block content %}
+    <nav class="breadcrumbs"><a href="{% url 'geography:country-list' %}">Countries</a> / {{ country.name }}</nav>
+
+    <section class="card country-hero">
+        {% include 'partials/_flag.html' with size='large' %}
+        <div>
+            <h1>{{ country.name }}</h1>
+            <dl class="details">
+                <dt>Continent</dt>
+                <dd><a href="{% url 'geography:country-list' %}?continent={{ country.continent.slug }}">{{ country.continent }}</a></dd>
+                <dt>Capital</dt>
+                <dd>
+                    {% for city in capitals %}<a href="{{ city.get_absolute_url }}">{{ city.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">Not recorded</span>{% endfor %}
+                </dd>
+                <dt>Languages</dt>
+                <dd>{{ country.languages.all|join:", "|default:"Not recorded" }}</dd>
+                <dt>ISO codes</dt>
+                <dd>{{ country.iso_alpha2 }} / {{ country.iso_alpha3 }}</dd>
+            </dl>
+        </div>
+    </section>
+
+    {% if country.description %}
+        <section class="card">
+            <h2>About {{ country.name }}</h2>
+            <p class="prose">{{ country.description|linebreaksbr }}</p>
+        </section>
+    {% endif %}
+
+    <section class="card">
+        <h2>Cities</h2>
+        {% if cities %}
+            <ul class="pill-list">
+                {% for city in cities %}
+                    <li><a href="{{ city.get_absolute_url }}">{{ city.name }}{% if city.is_capital %} ★{% endif %}</a></li>
+                {% endfor %}
+            </ul>
+            <p class="muted small">★ capital city</p>
+        {% else %}
+            <p class="muted">No cities have been added yet.</p>
+        {% endif %}
+    </section>
+
+    <section>
+        <h2>Guides about {{ country.name }}</h2>
+        {% if guides %}
+            <div class="grid grid-3">
+                {% for guide in guides %}{% include 'partials/_guide_card.html' %}{% endfor %}
+            </div>
+        {% else %}
+            {% url 'learning:guide-list' as guides_url %}
+            {% include 'partials/_empty_state.html' with message='No published guides cover this country yet.' link_url=guides_url link_text='Browse all guides' %}
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Quizzes</h2>
+        {% if quizzes %}
+            <ul>{% for quiz in quizzes %}<li>{{ quiz.title }}</li>{% endfor %}</ul>
+        {% else %}
+            <p class="muted">Quizzes about {{ country.name }} are coming soon.</p>
+        {% endif %}
+    </section>
+{% endblock %}

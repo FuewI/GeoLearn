@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete section{% endblock %}
+
+{% block content %}
+    <div class="card narrow">
+        <h1>Delete section {{ section.order }}?</h1>
+        <p>“{{ section.title|default:"Untitled section" }}” will be removed from <strong>{{ guide.title }}</strong>. This cannot be undone.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="actions">
+                <button type="submit" class="button-danger">Yes, delete it</button>
+                <a href="{% url 'learning:section-list' guide.slug %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

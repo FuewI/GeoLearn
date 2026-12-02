@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load l10n %}
+
+{% block title %}{{ city.name }}{% endblock %}
+
+{% block content %}
+    {% with country=city.country %}
+        <nav class="breadcrumbs">
+            <a href="{% url 'geography:country-list' %}">Countries</a> /
+            <a href="{{ country.get_absolute_url }}">{{ country.name }}</a> / {{ city.name }}
+        </nav>
+
+        <section class="card">
+            <div class="item-head">
+                <h1>{{ city.name }}{% if city.is_capital %} <span class="badge badge-role">Capital</span>{% endif %}</h1>
+                <a class="country-link" href="{{ country.get_absolute_url }}">{% include 'partials/_flag.html' with size='small' %} {{ country.name }}</a>
+            </div>
+
+            {% if city.image %}
+                <figure class="figure">
+                    <img src="{{ city.image.url }}" alt="{{ city.name }}">
+                    {% include 'partials/_image_credit.html' with credit=city.image_credit source_url=city.image_source_url %}
+                </figure>
+            {% endif %}
+
+            {% if city.description %}<p class="prose">{{ city.description|linebreaksbr }}</p>{% endif %}
+
+            <dl class="details">
+                <dt>Country</dt>
+                <dd><a href="{{ country.get_absolute_url }}">{{ country.name }}</a></dd>
+                <dt>Continent</dt>
+                <dd>{{ country.continent }}</dd>
+                {% if city.population %}
+                    <dt>Population</dt>
+                    <dd>{{ city.population|localize }}</dd>
+                {% endif %}
+                {% if city.latitude is not None %}
+                    <dt>Coordinates</dt>
+                    <dd>{{ city.latitude|floatformat:4 }}, {{ city.longitude|floatformat:4 }}</dd>
+                {% endif %}
+            </dl>
+        </section>
+
+        {% if other_cities %}
+            <section class="card">
+                <h2>Other cities in {{ country.name }}</h2>
+                <ul class="pill-list">
+                    {% for other in other_cities %}<li><a href="{{ other.get_absolute_url }}">{{ other.name }}</a></li>{% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if guides %}
+            <section>
+                <h2>Guides about {{ country.name }}</h2>
+                <div class="grid grid-3">
+                    {% for guide in guides %}{% include 'partials/_guide_card.html' %}{% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    {% endwith %}
+{% endblock %}

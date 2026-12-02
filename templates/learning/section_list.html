@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load geolearn %}
+
+{% block title %}Sections · {{ guide.title }}{% endblock %}
+
+{% block content %}
+    <nav class="breadcrumbs"><a href="{% url 'learning:creator-dashboard' %}">Creator dashboard</a> / {{ guide.title }}</nav>
+
+    <header class="page-header item-head">
+        <div>
+            <h1>{{ guide.title }}</h1>
+            <p>{% status_badge guide %} <a href="{% url 'learning:guide-update' guide.slug %}">Edit details</a> · <a href="{{ guide.get_absolute_url }}">Preview</a></p>
+        </div>
+        <a class="button" href="{% url 'learning:section-create' guide.slug %}">Add section</a>
+    </header>
+
+    <section class="card">
+        <h2>Sections</h2>
+        {% if sections %}
+            <ol class="item-list section-list">
+                {% for section in sections %}
+                    <li class="item-head">
+                        <span><strong>{{ section.order }}.</strong> {{ section.title|default:"(untitled section)" }}{% if section.image %} <span class="muted small">· image</span>{% endif %}</span>
+                        <span class="actions small-actions">
+                            <a href="{% url 'learning:section-update' guide.slug section.pk %}">Edit</a>
+                            <a class="danger" href="{% url 'learning:section-delete' guide.slug section.pk %}">Delete</a>
+                        </span>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            {% url 'learning:section-create' guide.slug as add_url %}
+            {% include 'partials/_empty_state.html' with message='This guide has no sections yet.' link_url=add_url link_text='Add the first section' %}
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Submit for review</h2>
+        {% if submission_problems %}
+            <ul class="muted">{% for problem in submission_problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+        {% else %}
+            <p>Everything looks ready. A moderator will check the guide before it is published.</p>
+            <form method="post" action="{% url 'learning:guide-submit' guide.slug %}">
+                {% csrf_token %}
+                <button type="submit">Submit for review</button>
+            </form>
+        {% endif %}
+    </section>
+{% endblock %}

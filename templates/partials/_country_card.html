@@ -1,0 +1,23 @@
+<article class="card country-card">
+    <a class="card-link" href="{{ country.get_absolute_url }}">
+        {% include 'partials/_flag.html' with country=country size='card' %}
+        <h3>{{ country.name }}</h3>
+    </a>
+    <dl class="mini-details">
+        <dt>Continent</dt>
+        <dd><a href="{% url 'geography:country-list' %}?continent={{ country.continent.slug }}">{{ country.continent }}</a></dd>
+        {% if country.capitals %}
+            <dt>Capital</dt>
+            <dd>{% for city in country.capitals %}<a href="{{ city.get_absolute_url }}">{{ city.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+        {% endif %}
+        {% with languages=country.languages.all %}
+            {% if languages %}
+                <dt>Languages</dt>
+                <dd>{{ languages|join:", " }}</dd>
+            {% endif %}
+        {% endwith %}
+    </dl>
+    {% if country.guide_count %}
+        <p class="muted small">{{ country.guide_count }} guide{{ country.guide_count|pluralize }}</p>
+    {% endif %}
+</article>

@@ -1,0 +1,27 @@
+{% load geolearn %}
+<article class="card guide-card">
+    <a class="cover" href="{{ guide.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+        {% if guide.cover_image %}
+            <img src="{{ guide.cover_image.url }}" alt="" loading="lazy">
+        {% else %}
+            <span class="cover-fallback">{{ guide.title|first|upper }}</span>
+        {% endif %}
+    </a>
+    <div class="card-body">
+        <h3><a href="{{ guide.get_absolute_url }}">{{ guide.title }}</a></h3>
+        <p class="muted small">by <a href="{% url 'accounts:profile-detail' guide.author.username %}">{{ guide.author.username }}</a> · {{ guide.difficulty|difficulty_label }}</p>
+        <p>{{ guide.summary }}</p>
+        <div class="tags">
+            {% for category in guide.categories.all %}
+                <a class="tag" href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+            {% endfor %}
+        </div>
+        {% with countries=guide.countries.all %}
+            {% if countries %}
+                <p class="small country-flags">
+                    {% for country in countries %}<a href="{{ country.get_absolute_url }}" title="{{ country.name }}">{{ country.iso_alpha2|flag_emoji }} {{ country.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                </p>
+            {% endif %}
+        {% endwith %}
+    </div>
+</article>

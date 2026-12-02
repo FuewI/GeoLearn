@@ -4,7 +4,7 @@ CATEGORIES = [
     ('Flags', 'flags'),
     ('Architecture', 'architecture'),
     ('Languages', 'languages'),
-    ('Countries and Cities', 'countries-and-cities'),
+    ('Countries and Capitals', 'countries-and-capitals'),
     ('Infrastructure', 'infrastructure'),
     ('Nature and Landscapes', 'nature-and-landscapes'),
     ('Culture', 'culture'),

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if section %}Edit section{% else %}New section{% endif %}{% endblock %}
+
+{% block content %}
+    <nav class="breadcrumbs">
+        <a href="{% url 'learning:creator-dashboard' %}">Creator dashboard</a> /
+        <a href="{% url 'learning:section-list' guide.slug %}">{{ guide.title }}</a> /
+        {% if section %}Edit section{% else %}New section{% endif %}
+    </nav>
+
+    <div class="card form-card">
+        <h1>{% if section %}Edit section{% else %}New section{% endif %}</h1>
+        {% if guide.status != 'draft' %}
+            <p class="alert alert-warning">Saving moves “{{ guide.title }}” back to Draft until it is reviewed again.</p>
+        {% endif %}
+        {% if section.image %}
+            <figure class="figure figure-small"><img src="{{ section.image.url }}" alt="{{ section.image_alt }}"></figure>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% include 'partials/_form_fields.html' %}
+            <div class="actions">
+                <button type="submit">{% if section %}Save section{% else %}Add section{% endif %}</button>
+                <a href="{% url 'learning:section-list' guide.slug %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

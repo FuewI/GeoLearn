@@ -7,17 +7,34 @@
         <h1>Learn to recognise the world</h1>
         <p>Guides and quizzes on flags, architecture, languages, landscapes, road signs and culture, so you can tell where on Earth you are.</p>
         <div class="actions">
-            {% if user.is_authenticated %}
-                <a class="button" href="{% url 'accounts:my-profile' %}">Go to your profile</a>
-            {% else %}
-                <a class="button" href="{% url 'accounts:register' %}">Create a free account</a>
-                <a class="button button-secondary" href="{% url 'accounts:login' %}">Log in</a>
+            <a class="button" href="{% url 'learning:guide-list' %}">Browse guides</a>
+            <a class="button button-secondary" href="{% url 'geography:country-list' %}">Explore countries</a>
+            {% if not user.is_authenticated %}
+                <a href="{% url 'accounts:register' %}">Create a free account</a>
             {% endif %}
         </div>
     </section>
 
-    <section class="card">
-        <h2>Coming soon</h2>
-        <p class="muted">Educational guides, quizzes and leaderboards are on their way.</p>
+    <section>
+        <div class="item-head">
+            <h2>Latest guides</h2>
+            <a href="{% url 'learning:guide-list' %}">All guides &rarr;</a>
+        </div>
+        {% if latest_guides %}
+            <div class="grid grid-3">
+                {% for guide in latest_guides %}{% include 'partials/_guide_card.html' %}{% endfor %}
+            </div>
+        {% else %}
+            {% include 'partials/_empty_state.html' with message='The first guides are being written. Check back soon!' %}
+        {% endif %}
     </section>
+
+    {% if categories %}
+        <section class="card">
+            <h2>Learn by category</h2>
+            <ul class="pill-list">
+                {% for category in categories %}<li><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></li>{% endfor %}
+            </ul>
+        </section>
+    {% endif %}
 {% endblock %}

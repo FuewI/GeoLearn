@@ -1,0 +1,6 @@
+{% load geolearn %}
+{% if country.flag_image %}
+    <img class="flag{% if size %} flag-{{ size }}{% endif %}" src="{{ country.flag_image.url }}" alt="Flag of {{ country.name }}" loading="lazy">
+{% else %}
+    <span class="flag flag-fallback{% if size %} flag-{{ size }}{% endif %}" role="img" aria-label="Flag of {{ country.name }}">{{ country.iso_alpha2|flag_emoji|default:country.iso_alpha2 }}</span>
+{% endif %}

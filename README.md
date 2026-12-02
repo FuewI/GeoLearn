@@ -84,7 +84,15 @@ python manage.py runserver
 
 Site: <http://127.0.0.1:8000/> · Admin: <http://127.0.0.1:8000/admin/>
 
-### 6. Run the tests
+### 6. Load demonstration data (optional)
+
+```bash
+python manage.py seed_demo --author-password "choose-a-password"
+```
+
+This creates 17 languages, 15 countries with flags, 25 cities, category descriptions and four guides by the `geolearn_team` creator account: three published and one pending review. It is safe to run repeatedly. Flag images are drawn by the command from the official flag designs, so no third-party image licences apply. Countries without a drawn flag (China, South Korea) show the emoji fallback.
+
+### 7. Run the tests
 
 ```bash
 python manage.py test
@@ -132,6 +140,21 @@ Permission definitions live in `accounts/roles.py`.
 - Moderators review applications at `/community/moderation/applications/`. Administrators can also use the Approve/Reject actions in Django Admin; the status field there is read-only so it cannot be changed without updating the group.
 - To use Django Admin, a moderator also needs **Staff status** (`is_staff`). The moderation pages work without it.
 
+## Educational content workflow
+
+```
+Draft ──submit──> Pending review ──approve──> Published
+  ^                     │                         │
+  │                     └──reject──> Rejected <───┘ (unpublish)
+  └──── any owner edit to a non-draft guide or its sections
+```
+
+- Creators manage only their own guides and sections. Other creators' content returns 404, even when the URL is changed by hand.
+- A guide needs at least one section and one category before it can be submitted.
+- Moderators approve or reject from the guide page (`/moderation/guides/`) or with the Django Admin actions; the status field itself is read-only everywhere.
+- Moderators cannot approve their own guides.
+- Images (flags, city photos, guide covers, section images) are validated as real images, limited in size (flags 1 MB, avatars 2 MB, content 5 MB) and stored under `media/<type>/`. Educational images require a credit (author and licence) and section images require alt text.
+
 ## Main URLs
 
 | URL | Page |
@@ -142,9 +165,16 @@ Permission definitions live in `accounts/roles.py`.
 | `/accounts/users/<username>/` | Public profile |
 | `/community/creator/apply/` | Creator application |
 | `/community/creator/applications/` | Own application history |
-| `/community/moderation/applications/` | Moderator review queue |
+| `/community/moderation/applications/` | Moderator queue for creator applications |
+| `/countries/`, `/countries/<slug>/` | Country list (search, continent filter, sort), country detail |
+| `/countries/<country>/cities/<city>/` | City detail |
+| `/categories/`, `/categories/<slug>/` | Learning categories |
+| `/guides/`, `/guides/<slug>/` | Published guides (search, filters, sort), guide detail |
+| `/creator/` | Creator dashboard: guides, sections, submit for review |
+| `/moderation/guides/` | Moderator queue for guides |
 
 ## Status
 
 - **Day 1:** database foundation (project setup, PostgreSQL, data models, migrations, seed data, Django Admin).
 - **Day 2:** authentication, profiles, roles and permissions, creator applications with moderation, base templates, tests.
+- **Day 3:** geography exploration, categories, guides with sections, creator dashboard and guide CRUD, publication workflow, image handling, demonstration data.

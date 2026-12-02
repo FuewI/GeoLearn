@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Review guides{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <h1>Guides waiting for review</h1>
+        <p class="muted">Open a guide to read it in full and approve or reject it.</p>
+    </header>
+
+    <section class="card">
+        {% if pending_guides %}
+            <ul class="item-list">
+                {% for guide in pending_guides %}
+                    <li class="item-head">
+                        <span>
+                            <strong>{{ guide.title }}</strong>
+                            <span class="muted small">by {{ guide.author.username }} · {{ guide.section_count }} section{{ guide.section_count|pluralize }} · submitted {{ guide.updated_at|date:"j M Y" }}</span>
+                        </span>
+                        <a class="button button-small" href="{{ guide.get_absolute_url }}">Review</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            {% include 'partials/_empty_state.html' with message='No guides are waiting for review.' %}
+        {% endif %}
+    </section>
+{% endblock %}
