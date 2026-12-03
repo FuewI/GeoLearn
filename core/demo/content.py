@@ -276,3 +276,280 @@ GUIDES = [
         ],
     },
 ]
+
+TRUE_FALSE = ['True', 'False']
+
+# Each quiz: metadata plus ordered questions. A question with 'flag' gets a drawn flag image.
+QUIZZES = [
+    {
+        'slug': 'european-flags',
+        'title': 'European Flags',
+        'description': 'Recognise national flags from across Europe, from tricolours to the Nordic cross.',
+        'difficulty': 'beginner',
+        'status': 'published',
+        'categories': ['flags'],
+        'countries': ['DE', 'NL', 'FR', 'SE', 'IS', 'NO'],
+        'guide': 'understanding-nordic-flags',
+        'cover_flags': ['DE', 'NL', 'FR', 'SE', 'IS'],
+        'questions': [
+            {
+                'text': 'Which country uses the displayed flag?',
+                'flag': 'DE',
+                'alt': 'A flag with three horizontal bands: black, red and gold.',
+                'choices': ['Germany', 'Belgium', 'Bulgaria', 'Netherlands'],
+                'answer': 'Germany',
+                'explanation': 'Germany\'s flag has three horizontal bands of black, red and gold. Belgium uses '
+                               'the same colours, but in vertical bands, so the direction of the stripes is the clue.',
+            },
+            {
+                'text': 'Which country uses the displayed flag?',
+                'flag': 'NL',
+                'alt': 'A flag with three horizontal bands: red, white and blue.',
+                'choices': ['Netherlands', 'France', 'Luxembourg', 'Russia'],
+                'answer': 'Netherlands',
+                'explanation': 'The Dutch flag has horizontal red, white and blue bands. Luxembourg\'s flag looks '
+                               'almost the same but uses a lighter sky blue, France uses vertical bands, and Russia '
+                               'puts white at the top.',
+            },
+            {
+                'text': 'Which country uses the displayed flag?',
+                'flag': 'SE',
+                'alt': 'A blue flag with a yellow cross shifted towards the flagpole.',
+                'choices': ['Sweden', 'Finland', 'Denmark', 'Norway'],
+                'answer': 'Sweden',
+                'explanation': 'A yellow Nordic cross on a blue field is the flag of Sweden. It is the only Nordic '
+                               'flag that uses yellow.',
+            },
+            {
+                'text': 'Which country uses the displayed flag?',
+                'flag': 'IS',
+                'alt': 'A blue flag with a red cross bordered in white, shifted towards the flagpole.',
+                'choices': ['Iceland', 'Norway', 'Denmark', 'Finland'],
+                'answer': 'Iceland',
+                'explanation': 'Iceland and Norway use the same three colours the other way round. Iceland has a '
+                               'blue field with a red cross; Norway has a red field with a blue cross.',
+                'points': 2,
+            },
+            {
+                'text': 'True or false: the flag of France has three horizontal stripes.',
+                'type': 'true_false',
+                'choices': TRUE_FALSE,
+                'answer': 'False',
+                'explanation': 'The French Tricolore has three vertical bands of blue, white and red. Countries with '
+                               'similar colours in horizontal stripes include the Netherlands and Luxembourg.',
+            },
+        ],
+    },
+    {
+        'slug': 'world-capitals',
+        'title': 'World Capitals',
+        'description': 'Do you know which city is the capital? Five countries from four continents, '
+                       'including a few common traps.',
+        'difficulty': 'beginner',
+        'status': 'published',
+        'categories': ['countries-and-capitals'],
+        'countries': ['NO', 'NG', 'PE', 'NL', 'IS'],
+        'questions': [
+            {
+                'text': 'What is the capital of Norway?',
+                'choices': ['Oslo', 'Bergen', 'Stockholm', 'Trondheim'],
+                'answer': 'Oslo',
+                'explanation': 'Oslo, at the head of the Oslofjord, is Norway\'s capital and largest city. Bergen '
+                               'is the second-largest city, and Stockholm is the capital of neighbouring Sweden.',
+            },
+            {
+                'text': 'What is the capital of Nigeria?',
+                'choices': ['Abuja', 'Lagos', 'Kano', 'Ibadan'],
+                'answer': 'Abuja',
+                'explanation': 'Abuja is a planned city in the centre of the country that replaced Lagos as the '
+                               'capital in 1991. Lagos is still Nigeria\'s largest city and main commercial centre.',
+                'points': 2,
+            },
+            {
+                'text': 'What is the capital of Peru?',
+                'choices': ['Lima', 'Cusco', 'Arequipa', 'Quito'],
+                'answer': 'Lima',
+                'explanation': 'Lima, on the Pacific coast, was founded by the Spanish in 1535 and is Peru\'s '
+                               'capital. Cusco was the capital of the Inca Empire, and Quito is the capital of Ecuador.',
+            },
+            {
+                'text': 'True or false: Amsterdam is the capital of the Netherlands, but the government sits in The Hague.',
+                'type': 'true_false',
+                'choices': TRUE_FALSE,
+                'answer': 'True',
+                'explanation': 'Amsterdam is the constitutional capital, while the government, parliament and the '
+                               'King\'s working palace are in The Hague.',
+            },
+            {
+                'text': 'What is the capital of Iceland?',
+                'choices': ['Reykjavík', 'Akureyri', 'Tórshavn', 'Oslo'],
+                'answer': 'Reykjavík',
+                'explanation': 'Reykjavík is the northernmost capital of a sovereign state. Akureyri is a town in '
+                               'northern Iceland, and Tórshavn is the capital of the Faroe Islands.',
+            },
+        ],
+    },
+    {
+        'slug': 'recognising-european-architecture',
+        'title': 'Recognising European Architecture',
+        'description': 'Canal houses, half-timbered towns and grand boulevards: match the building style to the country.',
+        'difficulty': 'intermediate',
+        'status': 'published',
+        'categories': ['architecture'],
+        'countries': ['NL', 'DE', 'FR'],
+        'guide': 'recognising-dutch-architecture',
+        'questions': [
+            {
+                'text': 'Which country is commonly associated with narrow, tall brick canal houses with decorative gables?',
+                'choices': ['Netherlands', 'Spain', 'Greece', 'Portugal'],
+                'answer': 'Netherlands',
+                'explanation': 'Historic Dutch canal houses are often narrow and tall, with brick facades, large '
+                               'windows and decorative gables. These characteristics are particularly associated '
+                               'with cities such as Amsterdam.',
+            },
+            {
+                'text': 'Many old Amsterdam canal houses have a beam with a hook sticking out at the top of the '
+                        'facade. What was it used for?',
+                'choices': [
+                    'Lifting furniture and goods to the upper floors',
+                    'Hanging flags on national holidays',
+                    'Supporting a balcony',
+                    'Holding a street lamp',
+                ],
+                'answer': 'Lifting furniture and goods to the upper floors',
+                'explanation': 'Staircases in canal houses are narrow and steep, so goods were hoisted up the '
+                               'outside and brought in through large windows. Many facades lean forward slightly '
+                               'so that loads do not hit the wall.',
+                'points': 2,
+            },
+            {
+                'text': 'True or false: most of Rotterdam\'s historic centre was destroyed in May 1940, which is '
+                        'one reason the city is now known for modern architecture.',
+                'type': 'true_false',
+                'choices': TRUE_FALSE,
+                'answer': 'True',
+                'explanation': 'The bombing of 14 May 1940 destroyed most of the old centre. Rotterdam was rebuilt '
+                               'with modern architecture, such as the Cube Houses and the Markthal.',
+            },
+            {
+                'text': 'Half-timbered houses, with a visible wooden frame filled in with plaster or brick, are '
+                        'called "Fachwerkhäuser" in which language?',
+                'choices': ['German', 'Dutch', 'French', 'Danish'],
+                'answer': 'German',
+                'explanation': 'Fachwerk is the German word for timber framing. Half-timbered old towns are '
+                               'especially common in Germany, though the style also appears in Alsace in France, '
+                               'in England and in Denmark.',
+            },
+            {
+                'text': 'Cream-coloured stone apartment buildings with wrought-iron balconies and grey mansard '
+                        'roofs, built during a major 19th-century rebuilding of the city, are typical of which city?',
+                'choices': ['Paris', 'Berlin', 'Amsterdam', 'Sofia'],
+                'answer': 'Paris',
+                'explanation': 'These are Haussmann buildings, named after Baron Haussmann, who led the rebuilding '
+                               'of Paris under Napoleon III from 1853. They line wide boulevards and have uniform '
+                               'cornice lines and balconies.',
+                'points': 2,
+            },
+        ],
+    },
+    {
+        'slug': 'asian-writing-systems',
+        'title': 'Asian Writing Systems',
+        'description': 'Hangul, kana, Chinese characters or Thai script? Identify the language from a short sample.',
+        'difficulty': 'intermediate',
+        'status': 'published',
+        'categories': ['languages'],
+        'countries': ['CN', 'JP', 'KR', 'TH'],
+        'guide': 'identifying-asian-writing-systems',
+        'questions': [
+            {
+                'text': 'Which language is written here: 안녕하세요',
+                'choices': ['Korean', 'Japanese', 'Chinese', 'Thai'],
+                'answer': 'Korean',
+                'explanation': 'Korean Hangul groups letters into square syllable blocks, and many blocks contain '
+                               'circles (ㅇ) and straight lines. Circles inside square blocks are the quickest clue.',
+            },
+            {
+                'text': 'Which language is written here: こんにちは',
+                'choices': ['Japanese', 'Korean', 'Chinese', 'Thai'],
+                'answer': 'Japanese',
+                'explanation': 'These are hiragana, simple curvy symbols used only in Japanese. Japanese text mixes '
+                               'hiragana and katakana with Chinese-derived kanji.',
+            },
+            {
+                'text': 'Which language is written here: 你好',
+                'choices': ['Chinese', 'Japanese', 'Korean', 'Thai'],
+                'answer': 'Chinese',
+                'explanation': 'Text made only of dense square characters, with no hiragana or katakana mixed in, '
+                               'is Chinese. Japanese uses many of the same characters but almost always '
+                               'alongside kana.',
+                'points': 2,
+            },
+            {
+                'text': 'Which language is written here: สวัสดี',
+                'choices': ['Thai', 'Korean', 'Japanese', 'Chinese'],
+                'answer': 'Thai',
+                'explanation': 'Thai letters are rounded, often with a small loop at the start of the stroke, and '
+                               'vowel and tone marks appear above and below the line. Words are written without spaces.',
+            },
+            {
+                'text': 'True or false: Korean Hangul letters are combined into square syllable blocks.',
+                'type': 'true_false',
+                'choices': TRUE_FALSE,
+                'answer': 'True',
+                'explanation': 'Each Hangul block is one syllable. For example, 한 combines ㅎ (h), ㅏ (a) and ㄴ (n).',
+            },
+        ],
+    },
+    {
+        'slug': 'european-road-infrastructure',
+        'title': 'European Road Infrastructure',
+        'description': 'Sign colours, road markings and cycle paths: the small details that tell European countries apart.',
+        'difficulty': 'intermediate',
+        'status': 'pending',
+        'categories': ['infrastructure'],
+        'countries': ['DE', 'FR', 'NO', 'NL'],
+        'questions': [
+            {
+                'text': 'What background colour do direction signs on German motorways (Autobahnen) have?',
+                'choices': ['Blue', 'Green', 'Yellow', 'Brown'],
+                'answer': 'Blue',
+                'explanation': 'Germany uses blue direction signs on motorways. Brown signs point to tourist '
+                               'attractions.',
+            },
+            {
+                'text': 'True or false: in Germany, direction signs on main roads that are not motorways usually '
+                        'have a yellow background.',
+                'type': 'true_false',
+                'choices': TRUE_FALSE,
+                'answer': 'True',
+                'explanation': 'Signs on German federal and other main roads are yellow with black text, while '
+                               'motorway signs are blue. Seeing both colours together is a strong clue for Germany.',
+            },
+            {
+                'text': 'Motorway signs are green in Italy and Switzerland. What colour are they in France?',
+                'choices': ['Blue', 'Green', 'Yellow', 'White'],
+                'answer': 'Blue',
+                'explanation': 'French motorways (autoroutes) use blue signs. Green signs in France mark main '
+                               'non-motorway routes, and white signs are used for local destinations.',
+                'points': 2,
+            },
+            {
+                'text': 'Which of these countries uses yellow centre lines to separate traffic travelling in '
+                        'opposite directions?',
+                'choices': ['Norway', 'Sweden', 'Denmark', 'Germany'],
+                'answer': 'Norway',
+                'explanation': 'Norway marks the centre of the road with yellow lines, while Sweden, Denmark and '
+                               'Germany use white. Finland also uses yellow centre lines.',
+                'points': 2,
+            },
+            {
+                'text': 'Many cycle paths in the Netherlands have a surface of which colour?',
+                'choices': ['Red', 'Blue', 'Green', 'Yellow'],
+                'answer': 'Red',
+                'explanation': 'Dutch cycle paths are often paved with red or reddish-brown asphalt, which clearly '
+                               'separates them from the road and the pavement.',
+            },
+        ],
+    },
+]

@@ -57,12 +57,8 @@
         {% endif %}
     </section>
 
-    <section class="card">
+    <section>
         <h2>Quizzes</h2>
-        {% if quizzes %}
-            <ul>{% for quiz in quizzes %}<li>{{ quiz.title }}</li>{% endfor %}</ul>
-        {% else %}
-            <p class="muted">Quizzes about {{ country.name }} are coming soon.</p>
-        {% endif %}
+        {% include 'partials/_quiz_grid.html' with empty_message='No published quizzes cover this country yet.' %}
     </section>
 {% endblock %}

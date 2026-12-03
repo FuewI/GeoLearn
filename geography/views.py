@@ -4,7 +4,7 @@ from django.views.generic import DetailView, ListView
 
 from core.models import PublicationStatus
 from learning.services import published_guides
-from quizzes.models import Quiz
+from quizzes.services import published_quizzes, with_card_data as quiz_card_data
 
 from .forms import CountryFilterForm
 from .models import City, Country
@@ -59,7 +59,7 @@ class CountryDetailView(DetailView):
             capitals=[city for city in cities if city.is_capital],
             cities=cities,
             guides=_published_guides_for(self.object),
-            quizzes=Quiz.objects.filter(status=PublicationStatus.PUBLISHED, countries=self.object),
+            quizzes=quiz_card_data(published_quizzes().filter(countries=self.object)),
         )
         return context
 

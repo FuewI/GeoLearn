@@ -66,13 +66,9 @@
         {% endif %}
     </article>
 
-    <section class="card">
+    <section>
         <h2>Practise what you learned</h2>
-        {% if quizzes %}
-            <ul>{% for quiz in quizzes %}<li>{{ quiz.title }}</li>{% endfor %}</ul>
-        {% else %}
-            <p class="muted">Quizzes for this guide are coming soon.</p>
-        {% endif %}
+        {% include 'partials/_quiz_grid.html' with empty_message='No quizzes are linked to this guide yet.' %}
     </section>
 
     {% if can_review %}

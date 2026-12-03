@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Quizzes{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <h1>Quizzes</h1>
+        <p class="muted">Test what you have learned about flags, capitals, architecture, writing systems and roads.</p>
+    </header>
+
+    {% include 'partials/_filter_form.html' with form=filter_form %}
+
+    {% if quizzes %}
+        <p class="muted small">{{ paginator.count }} quiz{{ paginator.count|pluralize:"zes" }} found</p>
+        <div class="grid grid-3">
+            {% for quiz in quizzes %}{% include 'partials/_quiz_card.html' %}{% endfor %}
+        </div>
+        {% include 'partials/_pagination.html' %}
+    {% else %}
+        {% url 'quizzes:quiz-list' as all_url %}
+        {% include 'partials/_empty_state.html' with message='No quizzes match your filters.' link_url=all_url link_text='Show all quizzes' %}
+    {% endif %}
+{% endblock %}

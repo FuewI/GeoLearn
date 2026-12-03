@@ -1,28 +1,52 @@
 {% extends 'base.html' %}
 
-{% block title %}Review guides{% endblock %}
+{% block title %}Review content{% endblock %}
 
 {% block content %}
     <header class="page-header">
-        <h1>Guides waiting for review</h1>
-        <p class="muted">Open a guide to read it in full and approve or reject it.</p>
+        <h1>Waiting for review</h1>
+        <p class="muted">Open an item to check it in full, then approve or reject it. You cannot review your own content.</p>
     </header>
 
-    <section class="card">
-        {% if pending_guides %}
-            <ul class="item-list">
-                {% for guide in pending_guides %}
-                    <li class="item-head">
-                        <span>
-                            <strong>{{ guide.title }}</strong>
-                            <span class="muted small">by {{ guide.author.username }} · {{ guide.section_count }} section{{ guide.section_count|pluralize }} · submitted {{ guide.updated_at|date:"j M Y" }}</span>
-                        </span>
-                        <a class="button button-small" href="{{ guide.get_absolute_url }}">Review</a>
-                    </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            {% include 'partials/_empty_state.html' with message='No guides are waiting for review.' %}
-        {% endif %}
-    </section>
+    {% if can_review_guides %}
+        <section class="card">
+            <h2>Guides</h2>
+            {% if pending_guides %}
+                <ul class="item-list">
+                    {% for guide in pending_guides %}
+                        <li class="item-head">
+                            <span>
+                                <strong>{{ guide.title }}</strong>
+                                <span class="muted small">by {{ guide.author.username }} · {{ guide.section_count }} section{{ guide.section_count|pluralize }} · submitted {{ guide.updated_at|date:"j M Y" }}</span>
+                            </span>
+                            <a class="button button-small" href="{{ guide.get_absolute_url }}">Review</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                {% include 'partials/_empty_state.html' with message='No guides are waiting for review.' %}
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {% if can_review_quizzes %}
+        <section class="card">
+            <h2>Quizzes</h2>
+            {% if pending_quizzes %}
+                <ul class="item-list">
+                    {% for quiz in pending_quizzes %}
+                        <li class="item-head">
+                            <span>
+                                <strong>{{ quiz.title }}</strong>
+                                <span class="muted small">by {{ quiz.creator.username }} · {{ quiz.question_count }} question{{ quiz.question_count|pluralize }} · submitted {{ quiz.updated_at|date:"j M Y" }}</span>
+                            </span>
+                            <a class="button button-small" href="{% url 'quizzes:quiz-preview' quiz.slug %}">Review</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                {% include 'partials/_empty_state.html' with message='No quizzes are waiting for review.' %}
+            {% endif %}
+        </section>
+    {% endif %}
 {% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit quiz{% else %}New quiz{% endif %}{% endblock %}
+
+{% block content %}
+    <nav class="breadcrumbs"><a href="{% url 'learning:creator-dashboard' %}">Creator dashboard</a> / {% if object %}<a href="{% url 'quizzes:question-list' object.slug %}">{{ object.title }}</a> / Edit details{% else %}New quiz{% endif %}</nav>
+
+    <div class="card form-card">
+        <h1>{% if object %}Edit quiz{% else %}New quiz{% endif %}</h1>
+        {% if not object %}<p class="muted">Your quiz starts as a draft. Add questions next, then submit it for review.</p>{% endif %}
+        {% if object.cover_image %}
+            <figure class="figure figure-small"><img src="{{ object.cover_image.url }}" alt="Current cover image"></figure>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% include 'partials/_form_fields.html' %}
+            <div class="actions">
+                <button type="submit">{% if object %}Save changes{% else %}Create quiz{% endif %}</button>
+                <a href="{% if object %}{% url 'quizzes:question-list' object.slug %}{% else %}{% url 'learning:creator-dashboard' %}{% endif %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

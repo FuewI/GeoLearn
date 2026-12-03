@@ -1,0 +1,31 @@
+{% load geolearn %}
+<article class="card guide-card quiz-card">
+    <a class="cover" href="{{ quiz.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+        {% if quiz.cover_image %}
+            <img src="{{ quiz.cover_image.url }}" alt="" loading="lazy">
+        {% else %}
+            <span class="cover-fallback">?</span>
+        {% endif %}
+    </a>
+    <div class="card-body">
+        <h3><a href="{{ quiz.get_absolute_url }}">{{ quiz.title }}</a></h3>
+        <p class="muted small">
+            by <a href="{% url 'accounts:profile-detail' quiz.creator.username %}">{{ quiz.creator.username }}</a>
+            · {{ quiz.difficulty|difficulty_label }}
+            · {{ quiz.question_count }} question{{ quiz.question_count|pluralize }}
+        </p>
+        <p>{{ quiz.description|truncatewords:30 }}</p>
+        <div class="tags">
+            {% for category in quiz.categories.all %}
+                <a class="tag" href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+            {% endfor %}
+        </div>
+        {% with countries=quiz.countries.all %}
+            {% if countries %}
+                <p class="small country-flags">
+                    {% for country in countries %}<a href="{{ country.get_absolute_url }}" title="{{ country.name }}">{{ country.iso_alpha2|flag_emoji }} {{ country.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                </p>
+            {% endif %}
+        {% endwith %}
+    </div>
+</article>

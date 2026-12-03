@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.utils.deconstruct import deconstructible
 
 AVATAR_MAX_MB = 2
@@ -26,3 +27,11 @@ class MaxFileSizeValidator:
 
     def __eq__(self, other):
         return isinstance(other, MaxFileSizeValidator) and self.max_mb == other.max_mb
+
+
+IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp']
+
+
+def content_image_validators():
+    """Validators for uploaded educational images (type and size)."""
+    return [FileExtensionValidator(IMAGE_EXTENSIONS), MaxFileSizeValidator(CONTENT_IMAGE_MAX_MB)]

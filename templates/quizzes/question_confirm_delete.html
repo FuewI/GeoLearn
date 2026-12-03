@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete question{% endblock %}
+
+{% block content %}
+    <div class="card narrow">
+        <h1>Delete question {{ question.order }}?</h1>
+        <p class="lead">{{ question.text }}</p>
+        <p>This deletes the question and its answer choices. This cannot be undone.</p>
+        {% if quiz.status != 'draft' %}
+            <p class="alert alert-warning">“{{ quiz.title }}” will move back to Draft until it is reviewed again.</p>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="actions">
+                <button type="submit" class="button-danger">Yes, delete it</button>
+                <a href="{% url 'quizzes:question-list' quiz.slug %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

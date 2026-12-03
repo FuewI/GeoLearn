@@ -220,3 +220,22 @@ h1, h2, h3 { line-height: 1.25; }
 .badge-draft { background: var(--color-bg); color: var(--color-muted); border: 1px solid var(--color-border); }
 .badge-published { background: var(--color-success-bg); color: var(--color-success); }
 .badge-archived { background: var(--color-bg); color: var(--color-muted); }
+
+/* Day 4: quizzes */
+.button:disabled, .button[disabled] { background: var(--color-border); color: var(--color-muted); cursor: not-allowed; }
+.status-tabs { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 16px; }
+.status-tabs a { text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+.status-tabs a[aria-current="page"] { border-bottom-color: var(--color-primary); font-weight: 600; }
+fieldset.choices { border: 1px solid var(--color-border); border-radius: var(--radius); padding: 12px 16px; margin: 16px 0; }
+fieldset.choices legend { font-weight: 600; padding: 0 6px; }
+.choice-table { width: 100%; border-collapse: collapse; }
+.choice-table th { text-align: left; font-size: 0.875rem; color: var(--color-muted); font-weight: 500; padding: 4px 6px; }
+.choice-table td { padding: 6px; vertical-align: top; }
+.choice-table td:nth-child(2) { width: 100%; }
+.choice-table input[type="text"] { width: 100%; }
+.choice-table tr.has-error input[type="text"] { border-color: var(--color-error); }
+.choice-list { padding-left: 1.4em; }
+.choice-list li { padding: 2px 0; }
+.choice-list li.is-correct { color: var(--color-success); }
+.explanation { background: var(--color-info-bg); color: var(--color-info); border-radius: var(--radius); padding: 10px 14px; margin-top: 12px; }
+.explanation .prose p:last-child { margin-bottom: 0; }

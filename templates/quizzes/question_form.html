@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if question %}Edit question{% else %}New question{% endif %}{% endblock %}
+
+{% block content %}
+    <nav class="breadcrumbs">
+        <a href="{% url 'learning:creator-dashboard' %}">Creator dashboard</a> /
+        <a href="{% url 'quizzes:question-list' quiz.slug %}">{{ quiz.title }}</a> /
+        {% if question %}Edit question {{ question.order }}{% else %}New question{% endif %}
+    </nav>
+
+    <div class="card form-card">
+        <h1>{% if question %}Edit question{% else %}New question{% endif %}</h1>
+        {% if quiz.status != 'draft' %}
+            <p class="alert alert-warning">Saving moves “{{ quiz.title }}” back to Draft until it is reviewed again.</p>
+        {% endif %}
+        {% if question.image %}
+            <figure class="figure figure-small"><img src="{{ question.image.url }}" alt="{{ question.image_alt }}"></figure>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% include 'partials/_form_fields.html' %}
+
+            <fieldset class="choices">
+                <legend>Answer choices</legend>
+                <p class="help">Multiple choice: 2–4 answers. True or false: exactly 2 (e.g. “True” and “False”). Tick exactly one as correct. Leave unused rows empty.</p>
+                {{ formset.management_form }}
+                {% if formset.non_form_errors %}
+                    <div class="alert alert-error">
+                        {% for error in formset.non_form_errors %}<p>{{ error }}</p>{% endfor %}
+                    </div>
+                {% endif %}
+                <table class="choice-table">
+                    <thead>
+                        <tr><th>#</th><th>Answer</th><th>Correct</th>{% if formset.can_delete %}<th>Delete</th>{% endif %}</tr>
+                    </thead>
+                    <tbody>
+                        {% for choice_form in formset %}
+                            <tr{% if choice_form.errors %} class="has-error"{% endif %}>
+                                <td class="muted">{{ forloop.counter }}</td>
+                                <td>
+                                    {% for hidden in choice_form.hidden_fields %}{{ hidden }}{% endfor %}
+                                    {{ choice_form.text }}
+                                    {% for error in choice_form.text.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                                    {% for error in choice_form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                                </td>
+                                <td>{{ choice_form.is_correct }}</td>
+                                {% if formset.can_delete %}<td>{% if choice_form.instance.pk %}{{ choice_form.DELETE }}{% endif %}</td>{% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </fieldset>
+
+            <div class="actions">
+                <button type="submit">{% if question %}Save question{% else %}Add question{% endif %}</button>
+                <a href="{% url 'quizzes:question-list' quiz.slug %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

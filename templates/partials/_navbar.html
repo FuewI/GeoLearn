@@ -5,6 +5,7 @@
             <ul class="nav-links">
                 <li><a href="{% url 'geography:country-list' %}">Countries</a></li>
                 <li><a href="{% url 'learning:guide-list' %}">Guides</a></li>
+                <li><a href="{% url 'quizzes:quiz-list' %}">Quizzes</a></li>
                 <li><a href="{% url 'learning:category-list' %}">Categories</a></li>
             </ul>
         </div>
@@ -16,8 +17,8 @@
                 {% elif not user.is_creator %}
                     <li><a href="{% url 'community:apply' %}">Become a creator</a></li>
                 {% endif %}
-                {% if perms.learning.publish_guide %}
-                    <li><a href="{% url 'learning:review-list' %}">Review guides</a></li>
+                {% if perms.learning.publish_guide or perms.quizzes.publish_quiz %}
+                    <li><a href="{% url 'learning:review-list' %}">Review content</a></li>
                 {% endif %}
                 {% if perms.community.review_creatorapplication %}
                     <li><a href="{% url 'community:review-list' %}">Review applications</a></li>

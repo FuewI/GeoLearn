@@ -1,0 +1,8 @@
+{% if quizzes %}
+    <div class="grid grid-3">
+        {% for quiz in quizzes %}{% include 'partials/_quiz_card.html' %}{% endfor %}
+    </div>
+{% else %}
+    {% url 'quizzes:quiz-list' as quizzes_url %}
+    {% include 'partials/_empty_state.html' with message=empty_message link_url=quizzes_url link_text='Browse all quizzes' %}
+{% endif %}

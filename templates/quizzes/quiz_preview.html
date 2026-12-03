@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load geolearn %}
+
+{% block title %}Preview · {{ quiz.title }}{% endblock %}
+
+{% block content %}
+    <nav class="breadcrumbs">
+        {% if is_owner %}
+            <a href="{% url 'learning:creator-dashboard' %}">Creator dashboard</a> / <a href="{% url 'quizzes:question-list' quiz.slug %}">{{ quiz.title }}</a> / Preview
+        {% else %}
+            <a href="{% url 'learning:review-list' %}">Moderation</a> / {{ quiz.title }}
+        {% endif %}
+    </nav>
+
+    <div class="alert alert-warning">
+        Preview with answers and explanations. Only the creator and moderators can see this page.
+        <a href="{{ quiz.get_absolute_url }}">See the public page</a>.
+    </div>
+
+    <header class="card guide-header">
+        <h1>{{ quiz.title }}</h1>
+        <p>{% status_badge quiz %} <span class="muted">by {{ quiz.creator.username }} · {{ quiz.difficulty|difficulty_label }} · {{ totals.question_count }} question{{ totals.question_count|pluralize }} · {{ totals.max_points|default:0 }} point{{ totals.max_points|default:0|pluralize }}</span></p>
+        <p class="lead">{{ quiz.description }}</p>
+        {% if quiz.guide %}<p class="small">Related guide: <a href="{{ quiz.guide.get_absolute_url }}">{{ quiz.guide.title }}</a>{% if not quiz.guide.is_published %} <span class="muted">({{ quiz.guide.get_status_display|lower }})</span>{% endif %}</p>{% endif %}
+        {% if quiz.moderation_note %}<p class="small"><strong>Moderator note:</strong> {{ quiz.moderation_note }}</p>{% endif %}
+    </header>
+
+    {% if submission_problems and quiz.status != 'published' %}
+        <section class="card">
+            <h2 class="h3">Not ready for publication</h2>
+            <ul class="muted">{% for problem in submission_problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+        </section>
+    {% endif %}
+
+    {% for question in questions %}
+        <section class="card question-preview">
+            <h2 class="h3">Question {{ question.order }} <span class="muted small">· {{ question.get_question_type_display }} · {{ question.points }} pt{{ question.points|pluralize }}</span></h2>
+            {% if question.image %}
+                <figure class="figure figure-small">
+                    <img src="{{ question.image.url }}" alt="{{ question.image_alt }}" loading="lazy">
+                    {% include 'partials/_image_credit.html' with credit=question.image_credit source_url=question.image_source_url %}
+                </figure>
+            {% endif %}
+            <p class="lead">{{ question.text|linebreaksbr }}</p>
+            <ol class="choice-list">
+                {% for choice in question.choices.all %}
+                    <li class="{% if choice.is_correct %}is-correct{% endif %}">{{ choice.text }}{% if choice.is_correct %} <strong>✓ correct</strong>{% endif %}</li>
+                {% empty %}
+                    <li class="muted">No answer choices yet.</li>
+                {% endfor %}
+            </ol>
+            <div class="explanation">
+                <strong>Explanation</strong>
+                <div class="prose">{{ question.explanation|linebreaks }}</div>
+            </div>
+            {% if is_owner %}<p class="small"><a href="{% url 'quizzes:question-update' quiz.slug question.pk %}">Edit this question</a></p>{% endif %}
+        </section>
+    {% empty %}
+        {% if is_owner %}
+            {% url 'quizzes:question-create' quiz.slug as add_url %}
+            {% include 'partials/_empty_state.html' with message='This quiz has no questions yet.' link_url=add_url link_text='Add the first question' %}
+        {% else %}
+            {% include 'partials/_empty_state.html' with message='This quiz has no questions yet.' %}
+        {% endif %}
+    {% endfor %}
+
+    {% if can_review %}
+        <section class="card">
+            <h2>Moderation</h2>
+            <p>Current status: {% status_badge quiz %}</p>
+            <form method="post" action="{% url 'quizzes:quiz-review' quiz.slug %}" novalidate>
+                {% csrf_token %}
+                {% include 'partials/_form_fields.html' with form=review_form %}
+                <button type="submit">Submit decision</button>
+            </form>
+        </section>
+    {% endif %}
+{% endblock %}

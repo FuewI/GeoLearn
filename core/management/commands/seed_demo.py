@@ -10,6 +10,7 @@ from core.demo.flags import flag_png, flag_strip_png
 from core.models import PublicationStatus
 from geography.models import City, Continent, Country, Language
 from learning.models import Category, Guide
+from quizzes.models import Quiz
 
 User = get_user_model()
 DEMO_AUTHOR = 'geolearn_team'
@@ -39,10 +40,11 @@ class Command(BaseCommand):
         self._seed_category_descriptions()
         author = self._seed_author(options['author_password'])
         guide_count = self._seed_guides(author, countries)
+        quiz_count, question_count = self._seed_quizzes(author, countries)
 
         self.stdout.write(self.style.SUCCESS(
             f'Demo data ready: {len(languages)} languages, {len(countries)} countries, '
-            f'{city_count} cities, {guide_count} guides.'
+            f'{city_count} cities, {guide_count} guides, {quiz_count} quizzes with {question_count} questions.'
         ))
 
     def _seed_languages(self):
@@ -137,11 +139,11 @@ class Command(BaseCommand):
             self._replace_sections(guide, data['sections'])
         return len(content.GUIDES)
 
-    def _attach_cover(self, guide, flag_codes):
-        if not flag_codes or (guide.cover_image and not self.refresh_images):
+    def _attach_cover(self, item, flag_codes):
+        if not flag_codes or (item.cover_image and not self.refresh_images):
             return
-        guide.image_credit = content.FLAG_IMAGE_CREDIT
-        guide.cover_image.save(f'{guide.slug}.png', ContentFile(flag_strip_png(flag_codes)), save=True)
+        item.image_credit = content.FLAG_IMAGE_CREDIT
+        item.cover_image.save(f'{item.slug}.png', ContentFile(flag_strip_png(flag_codes)), save=True)
 
     def _replace_sections(self, guide, sections):
         for old in guide.sections.exclude(image=''):
@@ -156,3 +158,51 @@ class Command(BaseCommand):
                 created.image_alt = f'Flag of {country.name}'
                 created.image_credit = content.FLAG_IMAGE_CREDIT
                 created.image.save(f'{guide.slug}-{flag_code.lower()}.png', ContentFile(flag_png(flag_code)), save=True)
+
+    def _seed_quizzes(self, author, countries):
+        categories = {category.slug: category for category in Category.objects.all()}
+        question_count = 0
+        for data in content.QUIZZES:
+            status = data['status']
+            quiz, _ = Quiz.objects.update_or_create(
+                slug=data['slug'],
+                defaults={
+                    'creator': author,
+                    'title': data['title'],
+                    'description': data['description'],
+                    'difficulty': data['difficulty'],
+                    'guide': Guide.objects.filter(slug=data.get('guide')).first() if data.get('guide') else None,
+                    'status': status,
+                    'published_at': timezone.now() if status == PublicationStatus.PUBLISHED else None,
+                },
+            )
+            quiz.categories.set([categories[slug] for slug in data['categories']])
+            quiz.countries.set([countries[code] for code in data['countries']])
+            self._attach_cover(quiz, data.get('cover_flags'))
+            self._replace_questions(quiz, data['questions'])
+            question_count += len(data['questions'])
+        return len(content.QUIZZES), question_count
+
+    def _replace_questions(self, quiz, questions):
+        for old in quiz.questions.exclude(image=''):
+            old.image.delete(save=False)
+        quiz.questions.all().delete()
+        for order, data in enumerate(questions, start=1):
+            assert data['answer'] in data['choices'], data['text']
+            question = quiz.questions.create(
+                order=order,
+                question_type=data.get('type', 'single_choice'),
+                text=data['text'],
+                explanation=data['explanation'],
+                points=data.get('points', 1),
+            )
+            question.choices.bulk_create([
+                question.choices.model(question=question, order=position, text=text, is_correct=text == data['answer'])
+                for position, text in enumerate(data['choices'], start=1)
+            ])
+            if data.get('flag'):
+                question.image_alt = data['alt']
+                question.image_credit = content.FLAG_IMAGE_CREDIT
+                question.image.save(
+                    f'{quiz.slug}-{order}.png', ContentFile(flag_png(data['flag'])), save=True,
+                )

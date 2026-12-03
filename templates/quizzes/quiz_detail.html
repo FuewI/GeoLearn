@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load geolearn %}
+
+{% block title %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+    <nav class="breadcrumbs"><a href="{% url 'quizzes:quiz-list' %}">Quizzes</a> / {{ quiz.title }}</nav>
+
+    {% if not quiz.is_published %}
+        <div class="alert alert-warning">
+            This quiz is <strong>{{ quiz.get_status_display|lower }}</strong> and is not visible to the public.
+            {% if is_owner %}<a href="{% url 'quizzes:question-list' quiz.slug %}">Manage this quiz</a>.{% endif %}
+        </div>
+    {% endif %}
+
+    <article class="card guide-header">
+        {% if quiz.cover_image %}
+            <figure class="figure cover-figure">
+                <img src="{{ quiz.cover_image.url }}" alt="">
+                {% include 'partials/_image_credit.html' with credit=quiz.image_credit source_url=quiz.image_source_url %}
+            </figure>
+        {% endif %}
+        <h1>{{ quiz.title }}</h1>
+        <p class="lead">{{ quiz.description }}</p>
+        <dl class="details">
+            <dt>Creator</dt>
+            <dd><a href="{% url 'accounts:profile-detail' quiz.creator.username %}">{{ quiz.creator.username }}</a></dd>
+            <dt>Difficulty</dt>
+            <dd>{{ quiz.difficulty|difficulty_label }}</dd>
+            <dt>Questions</dt>
+            <dd>{{ totals.question_count }}</dd>
+            <dt>Maximum score</dt>
+            <dd>{{ totals.max_points|default:0 }} point{{ totals.max_points|default:0|pluralize }}</dd>
+            <dt>Published</dt>
+            <dd>{{ quiz.published_at|date:"j F Y"|default:"Not yet published" }}</dd>
+            <dt>Categories</dt>
+            <dd class="tags">{% for category in quiz.categories.all %}<a class="tag" href="{{ category.get_absolute_url }}">{{ category.name }}</a>{% endfor %}</dd>
+            {% with countries=quiz.countries.all %}
+                {% if countries %}
+                    <dt>Countries</dt>
+                    <dd>{% for country in countries %}<a href="{{ country.get_absolute_url }}">{{ country.iso_alpha2|flag_emoji }} {{ country.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+                {% endif %}
+            {% endwith %}
+            {% if show_guide %}
+                <dt>Related guide</dt>
+                <dd><a href="{{ quiz.guide.get_absolute_url }}">{{ quiz.guide.title }}</a></dd>
+            {% endif %}
+        </dl>
+
+        <div class="actions">
+            {# Gameplay is not available yet, so the button is disabled instead of leading to a broken page. #}
+            <button type="button" class="button" disabled aria-describedby="start-note">Start quiz</button>
+            <span id="start-note" class="muted small">Playing quizzes is coming soon.</span>
+            {% if can_preview %}<a href="{% url 'quizzes:quiz-preview' quiz.slug %}">Preview questions</a>{% endif %}
+        </div>
+    </article>
+
+    {% if show_guide %}
+        <section class="card">
+            <h2>Learn first</h2>
+            <p>Read <a href="{{ quiz.guide.get_absolute_url }}">{{ quiz.guide.title }}</a> before you play: it explains the clues this quiz asks about.</p>
+        </section>
+    {% endif %}
+{% endblock %}

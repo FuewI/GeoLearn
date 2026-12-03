@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load geolearn %}
+
+{% block title %}Questions · {{ quiz.title }}{% endblock %}
+
+{% block content %}
+    <nav class="breadcrumbs"><a href="{% url 'learning:creator-dashboard' %}">Creator dashboard</a> / {{ quiz.title }}</nav>
+
+    <header class="page-header item-head">
+        <div>
+            <h1>{{ quiz.title }}</h1>
+            <p>
+                {% status_badge quiz %}
+                <a href="{% url 'quizzes:quiz-update' quiz.slug %}">Edit details</a> ·
+                <a href="{% url 'quizzes:quiz-preview' quiz.slug %}">Preview</a> ·
+                <span class="muted">{{ totals.question_count }} question{{ totals.question_count|pluralize }}, {{ totals.max_points|default:0 }} point{{ totals.max_points|default:0|pluralize }}</span>
+            </p>
+        </div>
+        <a class="button" href="{% url 'quizzes:question-create' quiz.slug %}">Add question</a>
+    </header>
+
+    {% if quiz.moderation_note %}
+        <p class="alert alert-warning"><strong>Moderator note:</strong> {{ quiz.moderation_note }}</p>
+    {% endif %}
+
+    <section class="card">
+        <h2>Questions</h2>
+        {% if questions %}
+            <ol class="item-list section-list">
+                {% for question in questions %}
+                    <li>
+                        <div class="item-head">
+                            <span>
+                                <strong>{{ question.order }}.</strong> {{ question.text|truncatechars:90 }}
+                                <span class="muted small">· {{ question.get_question_type_display }} · {{ question.points }} pt{{ question.points|pluralize }} · {{ question.choices.all|length }} choice{{ question.choices.all|length|pluralize }}{% if question.image %} · image{% endif %}</span>
+                            </span>
+                            <span class="actions small-actions">
+                                <a href="{% url 'quizzes:question-update' quiz.slug question.pk %}">Edit</a>
+                                <a class="danger" href="{% url 'quizzes:question-delete' quiz.slug question.pk %}">Delete</a>
+                            </span>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            {% url 'quizzes:question-create' quiz.slug as add_url %}
+            {% include 'partials/_empty_state.html' with message='This quiz has no questions yet.' link_url=add_url link_text='Add the first question' %}
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Submit for review</h2>
+        {% if submission_problems %}
+            <p>Fix these before submitting:</p>
+            <ul class="muted">{% for problem in submission_problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+        {% else %}
+            <p>Everything looks ready. A moderator will check the quiz before it is published.</p>
+            <form method="post" action="{% url 'quizzes:quiz-submit' quiz.slug %}">
+                {% csrf_token %}
+                <button type="submit">Submit for review</button>
+            </form>
+        {% endif %}
+    </section>
+{% endblock %}

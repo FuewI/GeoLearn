@@ -90,7 +90,7 @@ Site: <http://127.0.0.1:8000/> · Admin: <http://127.0.0.1:8000/admin/>
 python manage.py seed_demo --author-password "choose-a-password"
 ```
 
-This creates 17 languages, 15 countries with flags, 25 cities, category descriptions and four guides by the `geolearn_team` creator account: three published and one pending review. It is safe to run repeatedly. Flag images are drawn by the command from the official flag designs, so no third-party image licences apply. Countries without a drawn flag (China, South Korea) show the emoji fallback.
+This creates 17 languages, 15 countries with flags, 25 cities, category descriptions, four guides and five quizzes (25 questions) by the `geolearn_team` creator account. Three guides and four quizzes are published; one guide and one quiz ("European Road Infrastructure") are pending review. It is safe to run repeatedly. Flag images (including the flag-recognition question images) are drawn by the command from the official flag designs, so no third-party image licences apply. Countries without a drawn flag (China, South Korea) show the emoji fallback.
 
 ### 7. Run the tests
 
@@ -146,14 +146,28 @@ Permission definitions live in `accounts/roles.py`.
 Draft ──submit──> Pending review ──approve──> Published
   ^                     │                         │
   │                     └──reject──> Rejected <───┘ (unpublish)
-  └──── any owner edit to a non-draft guide or its sections
+  └──── any owner edit to non-draft content (guide, section, quiz, question or choices)
 ```
 
-- Creators manage only their own guides and sections. Other creators' content returns 404, even when the URL is changed by hand.
+The rules live once in `core/moderation.py` and are used by both guides (`learning/services.py`) and quizzes (`quizzes/services.py`).
+
+- Creators manage only their own guides, sections, quizzes and questions. Other creators' content returns 404, even when the URL is changed by hand.
 - A guide needs at least one section and one category before it can be submitted.
-- Moderators approve or reject from the guide page (`/moderation/guides/`) or with the Django Admin actions; the status field itself is read-only everywhere.
-- Moderators cannot approve their own guides.
+- A quiz needs at least one category and at least one question, and every question must have valid answer choices and an explanation. The same check runs again when a moderator approves, so content changed in the admin cannot be published while invalid.
+- Moderators review pending guides and quizzes at `/moderation/guides/` (guide page or quiz preview), or with the Django Admin actions. The status field itself is read-only everywhere.
+- Moderators cannot approve their own content.
 - Images (flags, city photos, guide covers, section images) are validated as real images, limited in size (flags 1 MB, avatars 2 MB, content 5 MB) and stored under `media/<type>/`. Educational images require a credit (author and licence) and section images require alt text.
+
+## Quizzes
+
+One question engine covers every topic. Flag, architecture, writing-system, capital and road questions are all the same `Question` model; a topic is expressed through the quiz's categories and an optional question image, not through separate models.
+
+- **Answer formats:** multiple choice (2–4 choices) and true/false (exactly 2 choices), both stored as `Choice` rows with exactly one correct answer.
+- **Choices are edited together with their question** in an inline formset (`quizzes/forms.py: ChoiceFormSet`). The formset validates the whole collection (count, no empty or duplicate answers, exactly one correct) and saves the question and its choices in one transaction. Choice ids are only looked up among the question's own choices, so a tampered id is rejected. The admin uses the same formset.
+- **Every question has an explanation**, shown to players after answering (gameplay arrives on Day 5) and in the creator preview now.
+- **The public quiz page never shows questions or answers.** Creators and moderators use the preview page (`/creator/quizzes/<slug>/preview/`) to see answers and explanations.
+- **Historical results:** a quiz that has been played cannot be deleted (`QuizAttempt.quiz` is `PROTECT`; the delete page explains this). Deleting a question or choice leaves earlier `UserAnswer` rows intact through their text snapshots.
+- **Images:** quiz covers and question images accept JPG, PNG or WebP up to 5 MB. Question images need alt text (which should not give the answer away) and a credit.
 
 ## Main URLs
 
@@ -170,11 +184,16 @@ Draft ──submit──> Pending review ──approve──> Published
 | `/countries/<country>/cities/<city>/` | City detail |
 | `/categories/`, `/categories/<slug>/` | Learning categories |
 | `/guides/`, `/guides/<slug>/` | Published guides (search, filters, sort), guide detail |
-| `/creator/` | Creator dashboard: guides, sections, submit for review |
-| `/moderation/guides/` | Moderator queue for guides |
+| `/quizzes/`, `/quizzes/<slug>/` | Published quizzes (search, filters, sort), quiz detail |
+| `/creator/` | Creator dashboard: guides and quizzes, filter by status, submit for review |
+| `/creator/quizzes/new/` | New quiz |
+| `/creator/quizzes/<slug>/questions/` | Question management (add, edit, delete, submit) |
+| `/creator/quizzes/<slug>/preview/` | Quiz preview with answers (creator and moderators) |
+| `/moderation/guides/` | Moderator queue for guides and quizzes |
 
 ## Status
 
 - **Day 1:** database foundation (project setup, PostgreSQL, data models, migrations, seed data, Django Admin).
 - **Day 2:** authentication, profiles, roles and permissions, creator applications with moderation, base templates, tests.
 - **Day 3:** geography exploration, categories, guides with sections, creator dashboard and guide CRUD, publication workflow, image handling, demonstration data.
+- **Day 4:** quiz creation and management: public quiz list and detail, quiz CRUD, questions with inline answer-choice formsets, creator preview, shared moderation workflow for guides and quizzes, demonstration quizzes.

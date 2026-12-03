@@ -11,6 +11,7 @@ from django.views.generic.detail import SingleObjectMixin
 
 from core.models import PublicationStatus
 from quizzes.models import Quiz
+from quizzes.services import can_moderate_quizzes, published_quizzes, with_card_data as quiz_card_data
 
 from .forms import GuideEditForm, GuideFilterForm, GuideForm, GuideReviewForm, GuideSectionForm
 from .mixins import OwnGuideSectionMixin, OwnGuidesMixin
@@ -65,7 +66,7 @@ class CategoryDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['guides'] = _with_card_data(published_guides().filter(categories=self.object))
-        context['quizzes'] = Quiz.objects.filter(status=PublicationStatus.PUBLISHED, categories=self.object)
+        context['quizzes'] = quiz_card_data(published_quizzes().filter(categories=self.object))
         return context
 
 
@@ -104,7 +105,7 @@ class GuideDetailView(DetailView):
         )
         context.update(
             sections=guide.sections.all(),
-            quizzes=guide.quizzes.filter(status=PublicationStatus.PUBLISHED),
+            quizzes=quiz_card_data(published_quizzes().filter(guide=guide)),
             is_owner=is_owner,
             can_review=can_review,
             review_form=GuideReviewForm() if can_review else None,
@@ -115,17 +116,45 @@ class GuideDetailView(DetailView):
 # Creator area ---------------------------------------------------------------
 
 class CreatorDashboardView(PermissionRequiredMixin, ListView):
+    """The creator's guides and quizzes, optionally narrowed to one status (?status=pending)."""
+
     permission_required = 'learning.add_guide'
     template_name = 'learning/creator_dashboard.html'
     context_object_name = 'guides'
 
+    def get_status_filter(self):
+        status = self.request.GET.get('status', '')
+        return status if status in PublicationStatus.values else ''
+
+    def _filtered(self, queryset):
+        status = self.get_status_filter()
+        return queryset.filter(status=status) if status else queryset
+
     def get_queryset(self):
-        return (
-            Guide.objects
-            .filter(author=self.request.user)
-            .annotate(section_count=Count('sections'))
-            .order_by('-updated_at')
+        guides = Guide.objects.filter(author=self.request.user).annotate(section_count=Count('sections'))
+        return self._filtered(guides).order_by('-updated_at')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        quizzes = Quiz.objects.filter(creator=user).annotate(question_count=Count('questions'))
+        counts = {status: 0 for status in PublicationStatus.values}
+        for model, owner in ((Guide, 'author'), (Quiz, 'creator')):
+            rows = model.objects.filter(**{owner: user}).values('status').annotate(total=Count('id'))
+            for row in rows:
+                counts[row['status']] += row['total']
+        context.update(
+            quizzes=self._filtered(quizzes).order_by('-updated_at'),
+            can_create_quizzes=user.has_perm('quizzes.add_quiz'),
+            status_filter=self.get_status_filter(),
+            status_tabs=[
+                (value, label, counts[value])
+                for value, label in PublicationStatus.choices
+                if value != PublicationStatus.ARCHIVED
+            ],
+            total_count=sum(counts.values()),
         )
+        return context
 
 
 class GuideCreateView(PermissionRequiredMixin, SuccessMessageMixin, CreateView):
@@ -255,11 +284,18 @@ class SectionDeleteView(OwnGuideSectionMixin, DeleteView):
 # Moderation -----------------------------------------------------------------
 
 class GuideReviewListView(PermissionRequiredMixin, ListView):
-    permission_required = 'learning.publish_guide'
+    """Moderation queue: pending guides and quizzes the user is allowed to review."""
+
     template_name = 'learning/review_list.html'
     context_object_name = 'pending_guides'
 
+    def has_permission(self):
+        user = self.request.user
+        return can_moderate_guides(user) or can_moderate_quizzes(user)
+
     def get_queryset(self):
+        if not can_moderate_guides(self.request.user):
+            return Guide.objects.none()
         return (
             Guide.objects
             .filter(status=PublicationStatus.PENDING)
@@ -267,6 +303,21 @@ class GuideReviewListView(PermissionRequiredMixin, ListView):
             .annotate(section_count=Count('sections'))
             .order_by('updated_at')
         )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context['can_review_guides'] = can_moderate_guides(user)
+        context['can_review_quizzes'] = can_moderate_quizzes(user)
+        context['pending_quizzes'] = (
+            Quiz.objects
+            .filter(status=PublicationStatus.PENDING)
+            .select_related('creator')
+            .annotate(question_count=Count('questions'))
+            .order_by('updated_at')
+            if context['can_review_quizzes'] else Quiz.objects.none()
+        )
+        return context
 
 
 class GuideReviewView(PermissionRequiredMixin, SingleObjectMixin, FormView):
