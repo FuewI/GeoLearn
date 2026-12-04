@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load progress_tags %}
+
+{% block title %}Results · {{ quiz.title }}{% endblock %}
+
+{% block content %}
+    <nav class="breadcrumbs">{% if is_owner %}<a href="{% url 'progress:history' %}">Quiz history</a>{% else %}Results for {{ attempt.user.username }}{% endif %} / {{ quiz.title }}</nav>
+
+    <section class="card">
+        <h1>{{ quiz.title }}</h1>
+        {% if not attempt.is_completed %}<p class="alert alert-warning">This attempt is not finished yet.</p>{% endif %}
+        <div class="stat-grid">
+            <div class="stat"><span class="stat-value">{{ attempt.score }} / {{ attempt.max_score }}</span><span class="stat-label">Score</span></div>
+            <div class="stat"><span class="stat-value">{{ accuracy|percent }}</span><span class="stat-label">Accuracy</span></div>
+            <div class="stat"><span class="stat-value">{{ correct_count }}</span><span class="stat-label">Correct</span></div>
+            <div class="stat"><span class="stat-value">{{ incorrect_count }}</span><span class="stat-label">Incorrect</span></div>
+            <div class="stat"><span class="stat-value">{{ attempt.duration|duration }}</span><span class="stat-label">Time taken</span></div>
+        </div>
+        <p class="muted small">{% if attempt.completed_at %}Completed {{ attempt.completed_at|date:"j F Y, H:i" }}{% endif %}{% if not is_owner %} · played by {{ attempt.user.username }}{% endif %}</p>
+
+        {% if is_owner %}
+            <div class="actions">
+                {% if can_replay %}
+                    <form method="post" action="{% url 'progress:start' quiz.slug %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit">Play again</button>
+                    </form>
+                {% endif %}
+                <a class="button button-secondary" href="{% url 'quizzes:quiz-list' %}">Explore more quizzes</a>
+                {% if related_guide %}<a class="button button-secondary" href="{{ related_guide.get_absolute_url }}">Read: {{ related_guide.title }}</a>{% endif %}
+                <a href="{% url 'progress:dashboard' %}">View my progress</a>
+            </div>
+        {% endif %}
+    </section>
+
+    <section>
+        <h2>Question by question</h2>
+        {% for answer in answers %}
+            <article class="card review-item {% if answer.is_correct %}is-correct{% else %}is-incorrect{% endif %}">
+                <h3 class="h3">{{ forloop.counter }}. {{ answer.question_text|linebreaksbr }}</h3>
+                {% include 'progress/_question_image.html' with question=answer.question %}
+                <dl class="details">
+                    <dt>Your answer</dt>
+                    <dd>{{ answer.selected_choice_text }} {% if answer.is_correct %}<span class="badge badge-published">✓ correct</span>{% else %}<span class="badge badge-rejected">✗ wrong</span>{% endif %}</dd>
+                    {% if not answer.is_correct %}<dt>Correct answer</dt><dd><strong>{{ answer.correct_choice_text }}</strong></dd>{% endif %}
+                    <dt>Points</dt>
+                    <dd>{{ answer.points_awarded }} / {{ answer.max_points }}</dd>
+                </dl>
+                <div class="explanation"><div class="prose">{{ answer.explanation|linebreaks }}</div></div>
+            </article>
+        {% empty %}
+            {% include 'partials/_empty_state.html' with message='No answers were recorded for this attempt.' %}
+        {% endfor %}
+    </section>
+{% endblock %}

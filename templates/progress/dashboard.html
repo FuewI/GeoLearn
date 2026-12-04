@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load progress_tags %}
+
+{% block title %}My progress{% endblock %}
+
+{% block content %}
+    <header class="page-header item-head">
+        <div>
+            <h1>My progress</h1>
+            <p class="muted">Calculated from your completed quizzes. Unfinished attempts are not counted.</p>
+        </div>
+        <div class="actions">
+            <a class="button button-secondary" href="{% url 'progress:history' %}">Quiz history</a>
+            <a class="button button-secondary" href="{% url 'progress:leaderboard' %}">Leaderboard</a>
+        </div>
+    </header>
+
+    {% include 'progress/_open_attempts.html' %}
+
+    {% if stats.completed_attempts %}
+        <section class="card">
+            <div class="stat-grid">
+                <div class="stat"><span class="stat-value">{{ stats.completed_attempts }}</span><span class="stat-label">Quizzes completed{% if stats.distinct_quizzes != stats.completed_attempts %} ({{ stats.distinct_quizzes }} different){% endif %}</span></div>
+                <div class="stat"><span class="stat-value">{{ stats.answered }}</span><span class="stat-label">Questions answered</span></div>
+                <div class="stat"><span class="stat-value">{{ stats.correct }}</span><span class="stat-label">Correct answers</span></div>
+                <div class="stat"><span class="stat-value">{{ stats.accuracy|percent }}</span><span class="stat-label">Overall accuracy</span></div>
+                <div class="stat"><span class="stat-value">{{ stats.points }}</span><span class="stat-label">Points earned</span></div>
+            </div>
+        </section>
+
+        <div class="grid grid-2">
+            <section class="card">
+                <h2>Strongest categories</h2>
+                <ul class="item-list">
+                    {% for row in categories.best %}
+                        <li>
+                            <a href="{{ row.category.get_absolute_url }}">{{ row.category.name }}</a>
+                            {% progress_bar row.correct row.answered row.accuracy|percent %}
+                            <span class="muted small">{{ row.correct }} of {{ row.answered }} correct</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+            <section class="card">
+                <h2>Needs practice</h2>
+                {% if categories.needs_improvement %}
+                    <ul class="item-list">
+                        {% for row in categories.needs_improvement %}
+                            <li>
+                                <a href="{{ row.category.get_absolute_url }}">{{ row.category.name }}</a>
+                                {% progress_bar row.correct row.answered row.accuracy|percent %}
+                                <span class="muted small">{{ row.correct }} of {{ row.answered }} correct · read the guides in this category, then try again</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="muted">Nothing below 70% accuracy. Well done!</p>
+                {% endif %}
+            </section>
+        </div>
+
+        <section class="card">
+            <h2>Recently completed</h2>
+            <ul class="item-list">
+                {% for attempt in recent_attempts %}{% include 'progress/_attempt_row.html' %}{% endfor %}
+            </ul>
+            <p><a href="{% url 'progress:history' %}">See full history</a></p>
+        </section>
+    {% else %}
+        <section class="card">
+            {% url 'quizzes:quiz-list' as quizzes_url %}
+            {% include 'partials/_empty_state.html' with message='You have not completed any quizzes yet. Your statistics will appear here after your first quiz.' link_url=quizzes_url link_text='Find a quiz to play' %}
+        </section>
+    {% endif %}
+{% endblock %}

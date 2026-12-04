@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if answer.is_correct %}Correct{% else %}Not quite{% endif %} · {{ quiz.title }}{% endblock %}
+
+{% block content %}
+    <div class="card play-card">
+        {% include 'progress/_play_header.html' with number=progress.answered %}
+
+        <div class="feedback {% if answer.is_correct %}feedback-correct{% else %}feedback-incorrect{% endif %}" role="status">
+            <h1>{% if answer.is_correct %}✓ Correct!{% else %}✗ Not quite{% endif %}</h1>
+            <p>{% if answer.is_correct %}You earned {{ answer.points_awarded }} point{{ answer.points_awarded|pluralize }}.{% else %}No points this time, but here is what to look for next time.{% endif %}</p>
+        </div>
+
+        {% include 'progress/_question_image.html' %}
+        <p class="lead">{{ answer.question_text|linebreaksbr }}</p>
+
+        <dl class="details">
+            <dt>Your answer</dt>
+            <dd>{{ answer.selected_choice_text }}</dd>
+            {% if not answer.is_correct %}
+                <dt>Correct answer</dt>
+                <dd><strong>{{ answer.correct_choice_text }}</strong></dd>
+            {% endif %}
+            <dt>Points</dt>
+            <dd>{{ answer.points_awarded }} / {{ answer.max_points }}</dd>
+        </dl>
+
+        <div class="explanation">
+            <strong>Why?</strong>
+            <div class="prose">{{ answer.explanation|linebreaks }}</div>
+        </div>
+
+        <div class="actions">
+            {% if attempt.is_completed %}
+                <a class="button" href="{% url 'progress:results' attempt.pk %}">See your results</a>
+            {% else %}
+                <a class="button" href="{% url 'progress:play' attempt.pk %}">Next question</a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% load progress_tags %}
+<header class="play-header">
+    <p class="muted small"><a href="{{ quiz.get_absolute_url }}">{{ quiz.title }}</a></p>
+    <div class="play-meta">
+        <span>Question <strong>{{ number }}</strong> of {{ progress.total }}</span>
+        <span>Score <strong>{{ attempt.score }}</strong> / {{ attempt.max_score }}</span>
+    </div>
+    {% progress_bar progress.answered progress.total %}
+</header>

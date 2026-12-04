@@ -1,0 +1,6 @@
+{% if question and question.image %}
+    <figure class="figure play-figure">
+        <img src="{{ question.image.url }}" alt="{{ question.image_alt }}">
+        {% include 'partials/_image_credit.html' with credit=question.image_credit source_url=question.image_source_url %}
+    </figure>
+{% endif %}

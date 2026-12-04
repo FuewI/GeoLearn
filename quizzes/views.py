@@ -11,6 +11,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, FormView, L
 from django.views.generic.detail import SingleObjectMixin
 
 from core.models import PublicationStatus
+from progress.services import find_open_attempt, get_play_problems
 
 from .forms import ChoiceFormSet, QuestionForm, QuizEditForm, QuizFilterForm, QuizForm, QuizReviewForm
 from .mixins import OwnQuizQuestionMixin, OwnQuizzesMixin
@@ -83,6 +84,8 @@ class QuizDetailView(DetailView):
             is_owner=is_owner,
             can_preview=is_owner or can_moderate_quizzes(user),
             show_guide=quiz.guide is not None and quiz.guide.is_published,
+            play_problems=get_play_problems(quiz),
+            open_attempt=find_open_attempt(user, quiz) if user.is_authenticated else None,
         )
         return context
 

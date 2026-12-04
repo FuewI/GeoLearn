@@ -122,12 +122,18 @@ class PublicQuizAccessTests(QuizTestData):
         self.assertEqual(detail.status_code, 200)
         self.assertEqual(detail.context['totals'], {'question_count': 1, 'max_points': 1})
 
-    def test_detail_does_not_expose_answers_and_start_is_disabled(self):
+    def test_detail_does_not_expose_answers_and_asks_visitors_to_log_in(self):
         response = self.client.get(self.published.get_absolute_url())
 
         self.assertNotContains(response, 'Belgium')
         self.assertNotContains(response, 'black, red and gold')
-        self.assertContains(response, 'disabled aria-describedby="start-note">Start quiz</button>', html=False)
+        self.assertContains(response, 'Log in to play')
+
+        self.login(self.learner)
+        self.assertContains(
+            self.client.get(self.published.get_absolute_url()),
+            reverse('progress:start', kwargs={'slug': self.published.slug}),
+        )
 
     def test_unpublished_quizzes_are_hidden_from_visitors_and_other_users(self):
         for user in (None, self.learner, self.other_creator):

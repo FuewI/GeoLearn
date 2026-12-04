@@ -90,7 +90,7 @@ Site: <http://127.0.0.1:8000/> · Admin: <http://127.0.0.1:8000/admin/>
 python manage.py seed_demo --author-password "choose-a-password"
 ```
 
-This creates 17 languages, 15 countries with flags, 25 cities, category descriptions, four guides and five quizzes (25 questions) by the `geolearn_team` creator account. Three guides and four quizzes are published; one guide and one quiz ("European Road Infrastructure") are pending review. It is safe to run repeatedly. Flag images (including the flag-recognition question images) are drawn by the command from the official flag designs, so no third-party image licences apply. Countries without a drawn flag (China, South Korea) show the emoji fallback.
+This creates 17 languages, 15 countries with flags, 25 cities, category descriptions, four guides and five quizzes (25 questions) by the `geolearn_team` creator account. Three guides and four quizzes are published; one guide and one quiz ("European Road Infrastructure") are pending review. Three demo learners (`demo_explorer`, `demo_navigator`, `demo_wanderer`, no usable password) complete a few quizzes through the normal gameplay code so the leaderboard and statistics have data; skip them with `--no-players`. It is safe to run repeatedly. Flag images (including the flag-recognition question images) are drawn by the command from the official flag designs, so no third-party image licences apply. Countries without a drawn flag (China, South Korea) show the emoji fallback.
 
 ### 7. Run the tests
 
@@ -164,10 +164,24 @@ One question engine covers every topic. Flag, architecture, writing-system, capi
 
 - **Answer formats:** multiple choice (2–4 choices) and true/false (exactly 2 choices), both stored as `Choice` rows with exactly one correct answer.
 - **Choices are edited together with their question** in an inline formset (`quizzes/forms.py: ChoiceFormSet`). The formset validates the whole collection (count, no empty or duplicate answers, exactly one correct) and saves the question and its choices in one transaction. Choice ids are only looked up among the question's own choices, so a tampered id is rejected. The admin uses the same formset.
-- **Every question has an explanation**, shown to players after answering (gameplay arrives on Day 5) and in the creator preview now.
+- **Every question has an explanation**, shown to players after every answer, on the results page and in the creator preview.
 - **The public quiz page never shows questions or answers.** Creators and moderators use the preview page (`/creator/quizzes/<slug>/preview/`) to see answers and explanations.
-- **Historical results:** a quiz that has been played cannot be deleted (`QuizAttempt.quiz` is `PROTECT`; the delete page explains this). Deleting a question or choice leaves earlier `UserAnswer` rows intact through their text snapshots.
+- **Historical results:** a quiz that has been played cannot be deleted (`QuizAttempt.quiz` is `PROTECT`; the delete page explains this). Each `UserAnswer` stores a snapshot (question text and position, chosen and correct answer, explanation, points awarded and possible), so results stay complete after a question is edited or deleted.
 - **Images:** quiz covers and question images accept JPG, PNG or WebP up to 5 MB. Question images need alt text (which should not give the answer away) and a credit.
+
+## Gameplay, scoring and progress
+
+All rules live in `progress/services.py`; views only call them.
+
+- **Starting** (`POST /quizzes/<slug>/start/`, login required): only published quizzes with valid content. A user has at most one unfinished attempt per quiz (database constraint), so a double-clicked Start button resumes the same attempt. A completed quiz can be replayed with a new attempt.
+- **Playing** (`/play/<attempt>/`): the URL names the attempt, never a question. The server always serves the first unanswered question, so questions cannot be skipped. The page contains only choice ids and texts; correctness is never sent to the browser.
+- **Answering**: the attempt row is locked (`select_for_update`) while the answer is checked and saved. The server checks the owner, that the attempt is in progress, that the quiz is published, that the posted question is the current one, and that the choice belongs to it. Correctness and points come from the database. `UNIQUE(attempt, question)` is the last line of defence against duplicates. After saving, the browser is redirected to a feedback page (Post/Redirect/Get), so refreshing never resubmits.
+- **Scoring**: a correct answer earns the question's points; a wrong one earns 0. No negative points, time bonuses or multipliers. The attempt score is recalculated from its stored answers.
+- **Completion**: after the last answer the attempt is marked completed in the same transaction. `complete_attempt()` is idempotent. Later submissions are refused.
+- **If a quiz is edited during an attempt**, it goes back to Draft and the attempt pauses (the answers so far are kept) until the quiz is published again.
+- **Results** (`/attempts/<id>/results/`): visible to the attempt's owner and to users with `progress.view_quizattempt` (administrators); everyone else gets 404.
+- **Statistics** (`/progress/`) and **history** (`/progress/history/`) are calculated with ORM aggregation from completed attempts only; nothing is stored twice.
+- **Leaderboard** (`/leaderboard/`): points are the sum of each user's *best* score per quiz, so replaying an easy quiz cannot inflate them. One query finds the best attempts with `NOT EXISTS`, groups them by user and ranks them with a `RANK()` window function (ties share a rank).
 
 ## Main URLs
 
@@ -190,6 +204,12 @@ One question engine covers every topic. Flag, architecture, writing-system, capi
 | `/creator/quizzes/<slug>/questions/` | Question management (add, edit, delete, submit) |
 | `/creator/quizzes/<slug>/preview/` | Quiz preview with answers (creator and moderators) |
 | `/moderation/guides/` | Moderator queue for guides and quizzes |
+| `/quizzes/<slug>/start/` | Start or resume a quiz (POST) |
+| `/play/<attempt>/` | Current question; answers are POSTed here |
+| `/play/<attempt>/answers/<answer>/` | Feedback with the explanation |
+| `/attempts/<attempt>/results/` | Results with question-by-question review |
+| `/progress/`, `/progress/history/` | Learning dashboard, quiz history (filter, sort) |
+| `/leaderboard/` | Global leaderboard |
 
 ## Status
 
@@ -197,3 +217,4 @@ One question engine covers every topic. Flag, architecture, writing-system, capi
 - **Day 2:** authentication, profiles, roles and permissions, creator applications with moderation, base templates, tests.
 - **Day 3:** geography exploration, categories, guides with sections, creator dashboard and guide CRUD, publication workflow, image handling, demonstration data.
 - **Day 4:** quiz creation and management: public quiz list and detail, quiz CRUD, questions with inline answer-choice formsets, creator preview, shared moderation workflow for guides and quizzes, demonstration quizzes.
+- **Day 5:** quiz gameplay with educational feedback, scoring, results, learning dashboard, quiz history and leaderboard.

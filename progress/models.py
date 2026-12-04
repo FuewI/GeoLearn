@@ -33,6 +33,7 @@ class QuizAttempt(models.Model):
         indexes = [
             models.Index(fields=['user', '-started_at'], name='progress_attempt_user_idx'),
             models.Index(fields=['quiz', 'status', '-score'], name='progress_attempt_board_idx'),
+            models.Index(fields=['user', 'status', '-completed_at'], name='progress_attempt_history_idx'),
         ]
         constraints = [
             models.CheckConstraint(
@@ -62,6 +63,16 @@ class QuizAttempt(models.Model):
         return f'{self.user} — {self.quiz} ({self.get_status_display()})'
 
     @property
+    def is_completed(self):
+        return self.status == AttemptStatus.COMPLETED
+
+    @property
+    def duration(self):
+        if self.completed_at is None:
+            return None
+        return self.completed_at - self.started_at
+
+    @property
     def percentage(self):
         if not self.max_score:
             return 0
@@ -85,11 +96,16 @@ class UserAnswer(models.Model):
         blank=True,
         related_name='user_answers',
     )
-    # Snapshot of what the player saw and earned, preserved permanently.
+    # Snapshot of what the player saw and earned, preserved permanently, so
+    # results stay readable after the question is edited or deleted.
+    question_order = models.PositiveSmallIntegerField(default=0)
     question_text = models.TextField()
     selected_choice_text = models.CharField(max_length=255, blank=True)
+    correct_choice_text = models.CharField(max_length=255, blank=True)
+    explanation = models.TextField(blank=True)
     is_correct = models.BooleanField(default=False)
     points_awarded = models.PositiveSmallIntegerField(default=0)
+    max_points = models.PositiveSmallIntegerField(default=0)
     answered_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -99,6 +115,10 @@ class UserAnswer(models.Model):
             models.CheckConstraint(
                 condition=Q(is_correct=True) | Q(points_awarded=0),
                 name='progress_answer_no_points_if_wrong',
+            ),
+            models.CheckConstraint(
+                condition=Q(points_awarded__lte=F('max_points')),
+                name='progress_answer_points_lte_max',
             ),
         ]
 

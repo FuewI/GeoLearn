@@ -10,10 +10,17 @@ from core.demo.flags import flag_png, flag_strip_png
 from core.models import PublicationStatus
 from geography.models import City, Continent, Country, Language
 from learning.models import Category, Guide
+from progress.services import start_attempt, submit_answer
 from quizzes.models import Quiz
 
 User = get_user_model()
 DEMO_AUTHOR = 'geolearn_team'
+# Demo learners for the leaderboard: (username, share of questions answered correctly, quizzes played).
+DEMO_PLAYERS = [
+    ('demo_explorer', 1.0, ['european-flags', 'world-capitals', 'asian-writing-systems']),
+    ('demo_navigator', 0.6, ['european-flags', 'recognising-european-architecture']),
+    ('demo_wanderer', 0.3, ['world-capitals']),
+]
 
 
 class Command(BaseCommand):
@@ -23,6 +30,11 @@ class Command(BaseCommand):
         parser.add_argument(
             '--author-password',
             help=f'Password for the "{DEMO_AUTHOR}" creator account. Without it the account cannot log in.',
+        )
+        parser.add_argument(
+            '--no-players',
+            action='store_true',
+            help='Do not create the demo learner accounts and their completed quiz attempts.',
         )
         parser.add_argument(
             '--refresh-images',
@@ -41,6 +53,8 @@ class Command(BaseCommand):
         author = self._seed_author(options['author_password'])
         guide_count = self._seed_guides(author, countries)
         quiz_count, question_count = self._seed_quizzes(author, countries)
+        if not options['no_players']:
+            self._seed_players()
 
         self.stdout.write(self.style.SUCCESS(
             f'Demo data ready: {len(languages)} languages, {len(countries)} countries, '
@@ -196,9 +210,14 @@ class Command(BaseCommand):
                 explanation=data['explanation'],
                 points=data.get('points', 1),
             )
+            # Rotate multiple-choice answers so the correct one is not always listed first.
+            texts = data['choices']
+            if data.get('type') != 'true_false':
+                shift = order % len(texts)
+                texts = texts[shift:] + texts[:shift]
             question.choices.bulk_create([
                 question.choices.model(question=question, order=position, text=text, is_correct=text == data['answer'])
-                for position, text in enumerate(data['choices'], start=1)
+                for position, text in enumerate(texts, start=1)
             ])
             if data.get('flag'):
                 question.image_alt = data['alt']
@@ -206,3 +225,27 @@ class Command(BaseCommand):
                 question.image.save(
                     f'{quiz.slug}-{order}.png', ContentFile(flag_png(data['flag'])), save=True,
                 )
+
+    def _seed_players(self):
+        """Learners who play through the real gameplay service, so results follow the normal rules.
+
+        Accounts are only played once; they have no usable password.
+        """
+        for username, skill, quiz_slugs in DEMO_PLAYERS:
+            player, created = User.objects.get_or_create(
+                username=username,
+                defaults={'email': f'{username}@example.com', 'bio': 'Demonstration learner account.'},
+            )
+            if created:
+                player.set_unusable_password()
+                player.save(update_fields=['password'])
+            if player.quiz_attempts.exists():
+                continue
+            for slug in quiz_slugs:
+                attempt, _ = start_attempt(player, Quiz.objects.get(slug=slug))
+                questions = list(attempt.quiz.questions.prefetch_related('choices'))
+                for index, question in enumerate(questions):
+                    choices = list(question.choices.all())
+                    answer_correctly = index < round(skill * len(questions))
+                    choice = next(c for c in choices if c.is_correct == answer_correctly)
+                    submit_answer(attempt, player, question_id=question.pk, choice_id=choice.pk)

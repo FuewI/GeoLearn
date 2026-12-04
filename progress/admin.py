@@ -7,7 +7,10 @@ class UserAnswerInline(admin.TabularInline):
     model = UserAnswer
     extra = 0
     can_delete = False
-    fields = ('question_text', 'selected_choice_text', 'is_correct', 'points_awarded', 'answered_at')
+    fields = (
+        'question_order', 'question_text', 'selected_choice_text', 'correct_choice_text',
+        'is_correct', 'points_awarded', 'max_points', 'answered_at',
+    )
     readonly_fields = fields
 
     def has_add_permission(self, request, obj=None):

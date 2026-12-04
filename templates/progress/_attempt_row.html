@@ -1,0 +1,17 @@
+{% load progress_tags %}
+<li class="item-head">
+    <span>
+        <strong><a href="{% url 'progress:results' attempt.pk %}">{{ attempt.quiz.title }}</a></strong>
+        <span class="muted small">· {{ attempt.completed_at|date:"j M Y, H:i" }} · {{ attempt.correct_count }}/{{ attempt.answer_count }} correct ({{ attempt.correct_count|ratio:attempt.answer_count|percent }})</span>
+    </span>
+    <span class="actions small-actions">
+        <strong>{{ attempt.score }} / {{ attempt.max_score }}</strong>
+        <a href="{% url 'progress:results' attempt.pk %}">Results</a>
+        {% if attempt.quiz.is_published %}
+            <form method="post" action="{% url 'progress:start' attempt.quiz.slug %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="link-button">Play again</button>
+            </form>
+        {% endif %}
+    </span>
+</li>

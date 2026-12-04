@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ quiz.title }} · Question {{ progress.number }}{% endblock %}
+
+{% block content %}
+    <div class="card play-card">
+        {% include 'progress/_play_header.html' with number=progress.number %}
+
+        {% if paused %}
+            <div class="alert alert-warning">
+                This quiz is being updated by its creator. Your answers so far are saved; come back once it is published again.
+            </div>
+            <a href="{% url 'progress:dashboard' %}">Back to my progress</a>
+        {% else %}
+            {% include 'progress/_question_image.html' %}
+            <h1 class="question-text">{{ question.text|linebreaksbr }}</h1>
+            <p class="muted small">{{ question.get_question_type_display }} · {{ question.points }} point{{ question.points|pluralize }}</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form.question }}
+                <fieldset class="answer-choices{% if form.choice.errors %} has-error{% endif %}">
+                    <legend class="visually-hidden">Your answer</legend>
+                    {% for error in form.choice.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+                    {% for radio in form.choice %}
+                        <label class="answer-choice" for="{{ radio.id_for_label }}">
+                            {{ radio.tag }}
+                            <span>{{ radio.choice_label }}</span>
+                        </label>
+                    {% endfor %}
+                </fieldset>
+                <button type="submit">Submit answer</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

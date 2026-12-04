@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz history{% endblock %}
+
+{% block content %}
+    <nav class="breadcrumbs"><a href="{% url 'progress:dashboard' %}">My progress</a> / Quiz history</nav>
+    <header class="page-header">
+        <h1>Quiz history</h1>
+        <p class="muted">Every quiz you have completed. Open one to review your answers and the explanations.</p>
+    </header>
+
+    {% include 'progress/_open_attempts.html' %}
+    {% include 'partials/_filter_form.html' with form=filter_form %}
+
+    <section class="card">
+        {% if attempts %}
+            <p class="muted small">{{ paginator.count }} completed attempt{{ paginator.count|pluralize }}</p>
+            <ul class="item-list">
+                {% for attempt in attempts %}{% include 'progress/_attempt_row.html' %}{% endfor %}
+            </ul>
+            {% include 'partials/_pagination.html' %}
+        {% elif request.GET.category %}
+            {% include 'partials/_empty_state.html' with message='No completed quizzes in this category.' link_url=request.path link_text='Show all' %}
+        {% else %}
+            {% url 'quizzes:quiz-list' as quizzes_url %}
+            {% include 'partials/_empty_state.html' with message='You have not completed any quizzes yet.' link_url=quizzes_url link_text='Find a quiz to play' %}
+        {% endif %}
+    </section>
+{% endblock %}

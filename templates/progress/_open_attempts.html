@@ -1,0 +1,13 @@
+{% if open_attempts %}
+    <section class="card">
+        <h2>Unfinished quizzes</h2>
+        <ul class="item-list">
+            {% for attempt in open_attempts %}
+                <li class="item-head">
+                    <span><strong>{{ attempt.quiz.title }}</strong> <span class="muted small">· started {{ attempt.started_at|date:"j M Y, H:i" }} · {{ attempt.score }} points so far</span></span>
+                    <a class="button button-small" href="{% url 'progress:play' attempt.pk %}">Resume</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}

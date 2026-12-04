@@ -35,6 +35,8 @@
         {% if is_owner %}
             <div class="actions">
                 <a class="button" href="{% url 'accounts:profile-edit' %}">Edit profile</a>
+                <a class="button button-secondary" href="{% url 'progress:dashboard' %}">My progress</a>
+                <a class="button button-secondary" href="{% url 'progress:history' %}">Quiz history</a>
                 <a class="button button-secondary" href="{% url 'community:my-applications' %}">Creator applications</a>
             </div>
         {% endif %}

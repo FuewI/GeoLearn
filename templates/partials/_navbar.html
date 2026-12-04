@@ -6,12 +6,14 @@
                 <li><a href="{% url 'geography:country-list' %}">Countries</a></li>
                 <li><a href="{% url 'learning:guide-list' %}">Guides</a></li>
                 <li><a href="{% url 'quizzes:quiz-list' %}">Quizzes</a></li>
+                <li><a href="{% url 'progress:leaderboard' %}">Leaderboard</a></li>
                 <li><a href="{% url 'learning:category-list' %}">Categories</a></li>
             </ul>
         </div>
 
         <ul class="nav-links">
             {% if user.is_authenticated %}
+                <li><a href="{% url 'progress:dashboard' %}">My progress</a></li>
                 {% if perms.learning.add_guide %}
                     <li><a href="{% url 'learning:creator-dashboard' %}">Creator dashboard</a></li>
                 {% elif not user.is_creator %}
